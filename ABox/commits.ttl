@@ -1,0 +1,57 @@
+@prefix git:  <https://konsilion.github.io/Narragora/git#> .
+@prefix nar:  <https://konsilion.github.io/narragora-ontologie/abox#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# Proprietes maison de l'ABox (sous-proprietes des P officielles du CRM,
+# aucune contrainte sur les termes officiels, cf. regle anti-hijacking)
+# ---------------------------------------------------------------------------
+git:auteur a owl:ObjectProperty ;
+    rdfs:subPropertyOf crm:P14_carried_out_by ;
+    rdfs:domain git:Commit ;
+    rdfs:comment "L'auteur du commit, acteur de la saisie"@fr .
+
+git:le a owl:ObjectProperty ;
+    rdfs:subPropertyOf crm:P4_has_time-span ;
+    rdfs:domain git:Commit ;
+    rdfs:comment "La date de prise du commit"@fr .
+
+git:dansDepot a owl:ObjectProperty ;
+    rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of ;
+    rdfs:comment "Le depot Git dans lequel le commit a ete pris"@fr .
+
+git:hash a owl:DatatypeProperty ;
+    rdfs:comment "L'empreinte SHA-1 du commit, identifiant natif Git"@fr .
+
+
+# ---------------------------------------------------------------------------
+# Depot Narragora (crmdig:D1, aucune classe git, cf. module git-crm)
+# ---------------------------------------------------------------------------
+nar:depotNarragora a crmdig:D1_Digital_Object ;
+    rdfs:label "Depot Git de la documentation Narragora"@fr ;
+    rdfs:comment "Le depot Git /home/bremonni/.hermes/cache/scratch/narragora-enquete-template, generé par git2commits.py le 2026-11-29."@fr .
+
+# ---------------------------------------------------------------------------
+# Acteurs (E39)
+# ---------------------------------------------------------------------------
+nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
+    rdfs:label "Konsilion"@fr .
+
+# ---------------------------------------------------------------------------
+# Commits (1), synchronisés depuis git log
+# ---------------------------------------------------------------------------
+nar:commit7657d761536d a git:Commit ;
+    rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
+    git:hash "7657d761536de9aea0d61aaab17968a081ab2f31"^^xsd:string ;
+    crm:P3_has_note "Template du dépôt d'enquête Narragora"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit7657d761536d ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit7657d761536d a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T01:54:20+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T01:54:20+01:00"^^xsd:dateTime .
+
