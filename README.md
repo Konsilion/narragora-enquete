@@ -24,4 +24,4 @@ Une enquête Narragora. Ce `README.md` est la **fiche de présentation de l'enqu
 
 ## Les limites du projet
 
-Les résultats de l'enquête peuvent sortir de ces trois axes, les graines jamais. Chaque vague vérifie ses graines contre eux avant de démarrer.
+Les résultats de l'enquête peuvent sortir de ces trois axes, les graines jamais. Chaque vague vérifie ses graines contre eux avant de démarrer, elle les reprend sans les changer : changer un axe n'est pas un ajustement de vague, c'est l'ouverture d'une nouvelle enquête.
