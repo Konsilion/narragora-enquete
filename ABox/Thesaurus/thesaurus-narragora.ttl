@@ -1,0 +1,259 @@
+@prefix crm:   <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix thnar: <http://example.org/sna-ant/thesaurus/narratif#> .
+@prefix thsna: <http://example.org/sna-ant/thesaurus/sna-ant#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+
+# =============================================================================
+#  THÉSAURUS DE NARRAGORA — fichier de DONNÉES, pas d'ontologie.
+#  Le thésaurus unique de Narragora, fusion des deux thésaurus historiques
+#  (thesaurus-narrative.ttl et thesaurus-sna-ant.ttl, 25/11/2026). Il sert
+#  le pont narragora-ontologie.ttl (la TBox de Narragora), qui ne déclare
+#  aucun type : tout type de Narragora vit ici, chargé À CÔTÉ des ontologies
+#  dans Protégé (File → Add), jamais importé par elles.
+#  Un arbre par domaine : une racine E55_Type + ses descendants P127_has_broader_term
+#  (du terme étroit VERS le terme générique).
+#
+#  ARBRE 1 « RÔLE NARRATIF » (ex-thésaurus narratif) : les rôles des acteurs
+#  d'un récit. Les individus Role de la NOnt (range de hasRole) sont typés
+#  via P2_has_type. Le média n'est pas ici, il vit dans les classes du module
+#  (TextFragment, ImageFragment, AudioFragment, VideoFragment ⊑ MediaFragment).
+#
+#  ARBRE 2 « TYPE D'INSCRIPTION » (ex-thésaurus de l'enquête) : le genre des
+#  inscriptions, migration de la classification de ontologie-v27.ttl (sous-classes
+#  de kh4c:Inscription), valeurs possibles de crm:P42_assigned (E17 Type
+#  Assignment), le niveau intermédiaire « Inscription normative » compris.
+#
+#  ARBRE 3 « VALEUR DE CONFIANCE » : les valeurs de confiance de la croyance
+#  (I2 Belief). Le pont contourne l'absence d'URI officielle de I6 (CRMinf 1.2.1)
+#  en typant la valeur par P2_has_type vers un E55_Type d'ici (contournement
+#  documenté en commentaire dans le pont, pattern de repli que la spec CRMinf
+#  utilise elle-même sur I7). Migration triviale vers J5 le jour où I6
+#  obtiendra une URI officielle.
+# =============================================================================
+
+<https://konsilion.github.io/Narragora/thesaurus> a owl:Ontology ;
+    rdfs:label "Thésaurus de Narragora"@fr .
+
+# =============================================================================
+#  ARBRE 1 — RÔLE NARRATIF
+# =============================================================================
+
+thnar:RoleNarratif a crm:E55_Type ;
+    rdfs:label "Role"@fr , "Narrative role"@en ;
+    rdfs:comment "Racine du thésaurus : type d'un rôle joué par un acteur dans un événement du récit."@fr .
+
+thnar:Participant a crm:E55_Type ;
+    crm:P127_has_broader_term thnar:RoleNarratif ;
+    rdfs:label "Participant"@fr , "Participant"@en ;
+    rdfs:comment "Acteur qui prend part à l'événement du récit sans rôle particularisé."@fr .
+
+thnar:Organisateur a crm:E55_Type ;
+    crm:P127_has_broader_term thnar:RoleNarratif ;
+    rdfs:label "Organisateur"@fr , "Organizer"@en ;
+    rdfs:comment "Acteur qui organise l'événement de traduction (réunion, entretien, réunion publique)"@fr .
+
+thnar:Scribe a crm:E55_Type ;
+    crm:P127_has_broader_term thnar:RoleNarratif ;
+    rdfs:label "Scribe"@fr ;
+    rdfs:comment "Acteur qui relate l'événement, dans un média ou en entretien."@fr .
+
+thnar:Expert a crm:E55_Type ;
+    crm:P127_has_broader_term thnar:RoleNarratif ;
+    rdfs:label "Expert"@fr , "Expert"@en ;
+    rdfs:comment "Acteur dont l'autorité est invoquée sur un sujet de l'événement."@fr .
+
+# =============================================================================
+#  ARBRE 2 — TYPE D'INSCRIPTION
+# =============================================================================
+
+# ---- Racine de l'arbre ----
+
+thsna:TypeInscription a crm:E55_Type ;
+    rdfs:label "type d'inscription"@fr .
+
+# ---- Niveau intermédiaire (v27 : InscriptionNormative) ----
+
+thsna:InscriptionNormative a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "inscription normative"@fr .
+
+# ---- Types directs (v27 : sous-classes directes de Inscription) ----
+
+thsna:Artwork a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "œuvre d'art ou inscription visuelle"@fr .
+
+thsna:Attachment a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "fichier joint"@fr .
+
+thsna:AudioRecording a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "enregistrement audio"@fr .
+
+thsna:BlogPost a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "billet de blog"@fr .
+
+thsna:Book a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "livre"@fr .
+
+thsna:BookSection a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "chapitre d'ouvrage"@fr .
+
+thsna:ConferencePaper a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "communication (acte de colloque)"@fr .
+
+thsna:Dataset a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "jeu de données"@fr .
+
+thsna:DictionaryEntry a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "entrée de dictionnaire"@fr .
+
+thsna:Document a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "inscription générique"@fr .
+
+thsna:Email a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "courriel"@fr .
+
+thsna:EncyclopediaArticle a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "article d'encyclopédie"@fr .
+
+thsna:Film a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "film"@fr .
+
+thsna:ForumPost a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "message de forum"@fr .
+
+thsna:Hearing a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "audition"@fr .
+
+thsna:InstantMessage a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "message instantané"@fr .
+
+thsna:Interview a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "entretien"@fr .
+
+thsna:JournalArticle a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "article de revue"@fr .
+
+thsna:Letter a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "lettre"@fr .
+
+thsna:MagazineArticle a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "article de magazine"@fr .
+
+thsna:Manuscript a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "manuscrit"@fr .
+
+thsna:Map a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "carte"@fr .
+
+thsna:NewspaperArticle a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "article de presse"@fr .
+
+thsna:Note a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "note autonome"@fr .
+
+thsna:Patent a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "brevet"@fr .
+
+thsna:Podcast a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "podcast"@fr .
+
+thsna:Preprint a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "prépublication"@fr .
+
+thsna:Presentation a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "présentation orale"@fr .
+
+thsna:RadioBroadcast a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "émission de radio"@fr .
+
+thsna:Report a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "rapport"@fr .
+
+thsna:Software a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "logiciel"@fr .
+
+thsna:TVBroadcast a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "émission de télévision"@fr .
+
+thsna:Thesis a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "thèse"@fr .
+
+thsna:VideoRecording a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "enregistrement vidéo"@fr .
+
+thsna:Webpage a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeInscription ;
+    rdfs:label "page web"@fr .
+
+# ---- Types normatifs (v27 : sous-classes de InscriptionNormative) ----
+
+thsna:Bill a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:InscriptionNormative ;
+    rdfs:label "projet de loi"@fr .
+
+thsna:Case a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:InscriptionNormative ;
+    rdfs:label "décision de justice"@fr .
+
+thsna:Standard a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:InscriptionNormative ;
+    rdfs:label "norme"@fr .
+
+thsna:Statute a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:InscriptionNormative ;
+    rdfs:label "texte de loi"@fr .
+
+# =============================================================================
+#  ARBRE 3 — VALEUR DE CONFIANCE
+# =============================================================================
+
+thsna:TypeValeurConfiance a crm:E55_Type ;
+    rdfs:label "valeur de confiance"@fr ;
+    rdfs:comment "Racine du thésaurus : type de la valeur de confiance d'une croyance (I2 Belief), saisi par P2_has_type, contournement documenté de l'absence d'URI officielle de I6 dans CRMinf 1.2.1."@fr .
+
+thsna:ConfianceHaute a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeValeurConfiance ;
+    rdfs:label "confiance haute"@fr .
+
+thsna:Incertain a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeValeurConfiance ;
+    rdfs:label "incertain"@fr .
+
+thsna:Nie a crm:E55_Type ;
+    crm:P127_has_broader_term thsna:TypeValeurConfiance ;
+    rdfs:label "nié"@fr .

@@ -1,0 +1,58 @@
+@prefix git:  <https://konsilion.github.io/Narragora/git#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://konsilion.github.io/Narragora/git>
+    a owl:Ontology ;
+    rdfs:label "Vocabulaire Git (module Narragora)"@fr ;
+    rdfs:comment "Module maison du dispositif Narragora. Le protocole d'enquête Git devient la grammaire du dispositif : le dépôt officiel de Narragora est le point de convergence, une saisie est un commit, une vague est une branche, un territoire-thématique est un fork. Son ABox est commits.ttl, synchronisé par script avec git log. Un enquêté peut aussi mentionner un dépôt Git interne ou externe comme élément d'une controverse ; le dépôt est alors un individu crmdig:D1_Digital_Object dans individus.ttl, aucune classe git nécessaire. Les vagues sont additives : une branche peut toujours être ramenée sur la branche n-1 tant qu'elle ne modifie pas la TBox (narragora-ontologie.ttl) et ne retire rien d'individus.ttl (le merge est union de graphes). Une branche qui brise la règle devient un fork, enquête assumée comme non fusionnable. Un même individu typé différemment par deux vagues n'est pas une contradiction (le CRM ne déclare aucune disjointness) : la tension est enregistrée comme assertion (nar:Proposition ou E13). Aligné uniquement sur CIDOC CRM base 7.1.3 (import épinglé) et CRMdig 5.0. Toutes les flèches employées sont des propriétés CRM officielles, aucune propriété maison. Ce vocabulaire n'est pas une extension officielle du CIDOC CRM, c'est un module local du dispositif, logé dans le repo unique à côté du pont narragora-ontologie.ttl."@fr ;
+    owl:imports <http://www.cidoc-crm.org/cidoc-crm/7.1.3/> .
+
+# ---------------------------------------------------------------------------
+# Classes du protocole
+# ---------------------------------------------------------------------------
+
+git:Commit a owl:Class ;
+    rdfs:label "Commit"@fr, "Commit"@en ;
+    rdfs:comment "Un commit Git. Parallèle métier : l'assertion de l'enquêteur, la saisie qui ajoute des triplets. Le commit est le geste (P14 l'acteur, P4 la date, P3 le titre et le commentaire), le contenu déposé vit dans individus.ttl ; c'est Git qui porte l'adresse du contenu, aucun lien axiomatique entre les deux. Chaque commit est enregistré dans commits.ttl avec son message en P3_has_note et référencé à sa vague (branche) et son dépôt."@fr ;
+    rdfs:subClassOf crm:E7_Activity ,
+        [ a owl:Restriction ; owl:onProperty crm:P14_carried_out_by ; owl:someValuesFrom crm:E39_Actor ] ,
+        [ a owl:Restriction ; owl:onProperty crm:P4_has_time-span ; owl:someValuesFrom crm:E52_Time-Span ] .
+
+git:Branch a owl:Class ;
+    rdfs:label "Branch"@fr, "Branch"@en ;
+    rdfs:comment "Une branche Git. Parallèle métier : la vague d'enquête. Branch et fork sont le même geste, la réversibilité décide. La branche ne modifie pas la TBox (narragora-ontologie.ttl) et ne retire rien d'individus.ttl, elle peut donc toujours être ramenée sur la branche n-1 (le merge est union). Ancrée sur E4_Period car une vague est une période ; reliée à son enquête par P9i_forms_part_of (P9 est transitif et asymétrique, l'emboîtement des vagues est hérité sans axiome supplémentaire)."@fr ;
+    rdfs:subClassOf crm:E4_Period ,
+        [ a owl:Restriction ; owl:onProperty crm:P9i_forms_part_of ; owl:someValuesFrom crm:E4_Period ] .
+
+git:Merge a owl:Class ;
+    rdfs:label "Merge"@fr, "Merge"@en ;
+    rdfs:comment "Un merge Git. Parallèle métier : la consignation d'une vague dans le flot de l'enquête. Le paradoxe du merge est tranché par l'unicité : Git fusionne réellement le contenu, le graphe ne duplique rien. Le merge est un geste à part, un E7 relié aux commits parents par P134_continued (propriété officielle E7 vers E7, non transitive, suite intentionnelle). L'éventuel arbitrage entre lectures divergentes n'entre pas dans les triplets nus, il est enregistré à part comme assertion (nar:Proposition ou E13)."@fr ;
+    rdfs:subClassOf crm:E7_Activity ,
+        [ a owl:Restriction ; owl:onProperty crm:P14_carried_out_by ; owl:someValuesFrom crm:E39_Actor ] ,
+        [ a owl:Restriction ; owl:onProperty crm:P134_continued ; owl:someValuesFrom crm:E7_Activity ] .
+
+git:Fork a owl:Class ;
+    rdfs:label "Fork"@fr, "Fork"@en ;
+    rdfs:comment "Un fork Git. Parallèle métier : une enquête parallèle assumée, autour d'un territoire et d'une thématique. Le fork est la conséquence logique d'une branche qui a brisé la règle additive, ou le point de départ d'une enquête depuis le repo unique. Il porte une intention (une enquête autonome), consignée dans le README du dépôt par l'enquêteur, pas dans l'ontologie. Ancré sur E4_Period car une enquête est aussi une période."@fr ;
+    rdfs:subClassOf crm:E4_Period ,
+        [ a owl:Restriction ; owl:onProperty crm:P9i_forms_part_of ; owl:someValuesFrom crm:E4_Period ] .
+
+# ---------------------------------------------------------------------------
+# Note de conception (absences volontaires)
+#
+# Le dépôt Git lui-même n'a pas de classe git : crmdig:D1_Digital_Object
+# (CRMdig 5.0, déjà importé par le pont) le couvre, que le dépôt soit le
+# repo Narragora ou un dépôt externe cité dans une controverse.
+# Addition, Modification, Deletion, Revert sont retirés : dans un monde
+# additif, l'addition est le contenu de tout commit, la suppression
+# n'existe pas, la modification et l'annulation sont des assertions
+# enregistrées, pas des actes du dispositif.
+# Tag, Comment (revue, pull request) relèvent de la plateforme d'hébergement,
+# pas du protocole Git.
+# La chronologie inter-vagues (vagues emboîtées) est héritée de P9,
+# aucune nouvelle flèche.
+# ---------------------------------------------------------------------------

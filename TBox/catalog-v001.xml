@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/cidoc-crm/7.1.3/" uri="Imports/CIDOC_CRM_v7.1.3.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmsci/3.2/" uri="Imports/CRMsci_v3.2.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crminf/1.2.1/" uri="Imports/CRMinf_v1.2.1.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmgeo/2.0.1/" uri="Imports/CRMgeo_v2.0.1.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmdig/5.0/" uri="Imports/CRMdig_v5.0.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/cidoc-crm/" uri="Imports/CIDOC_CRM_v7.1.3.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmsci/" uri="Imports/CRMsci_v3.2.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crminf/" uri="Imports/CRMinf_v1.2.1.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmgeo/" uri="Imports/CRMgeo_v2.0.1.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.cidoc-crm.org/extensions/crmdig/" uri="Imports/CRMdig_v5.0.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.opengis.net/ont/geosparql#" uri="Imports/GeoSPARQL_v1.1.ttl"/>
+    <uri id="User Entered Import Resolution" name="http://www.opengis.net/ont/geosparql#1.1" uri="Imports/GeoSPARQL_v1.1.ttl"/>
+    <uri id="User Entered Import Resolution" name="http://www.opengis.net/ont/geosparql" uri="Imports/GeoSPARQL_v1.1.ttl"/>
+    <uri id="User Entered Import Resolution" name="http://www.w3.org/2003/01/geo/wgs84_pos#" uri="Imports/WGS84_pos_v1.22.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://example.org/ontology/sna-onto-bridge" uri="narragora-ontologie.ttl"/>
+    <uri id="User Entered Import Resolution" name="https://konsilion.github.io/Narragora/TBox/Imports/Imports_Locaux/narrative-ontology.ttl" uri="Imports/Imports_Locaux/narrative-ontology.ttl"/>
+    <uri id="User Entered Import Resolution" name="https://konsilion.github.io/Narragora/TBox/Imports/Imports_Locaux/git-crm.ttl" uri="Imports/Imports_Locaux/git-crm.ttl"/>
+    <uri id="User Entered Import Resolution" name="https://gitlab.isl.ics.forth.gr/cidoc-crm/cidoc_crm_rdf/-/raw/master/7.1.1/CIDOC_CRM_v7.1.1.rdf" uri="Imports/CIDOC_CRM_v7.1.3.rdf"/>
+    <uri id="User Entered Import Resolution" name="http://www.w3.org/2006/time" uri="Imports/OWL-Time_v2026.ttl"/>
+    <uri id="User Entered Import Resolution" name="http://www.w3.org/2006/time#" uri="Imports/OWL-Time_v2026.ttl"/>
+</catalog>

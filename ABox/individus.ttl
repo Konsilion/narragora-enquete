@@ -1,0 +1,58 @@
+@prefix git:  <https://konsilion.github.io/Narragora/git#> .
+@prefix nar:  <https://konsilion.github.io/narragora-ontologie/abox#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ===========================================================================
+# individus.ttl — ABox Narragora, contenu des vagues
+#
+# Le contenu déposé de chaque commit vit dans ce fichier (cf. git-crm.ttl,
+# classe git:Commit : « le contenu déposé vit dans individus.ttl »).
+# Toute saisie est ADDITIVE : une branche ne modifie pas la TBox
+# (TBox/narragora-ontologie.ttl) et ne retire rien d'ici (le merge est union de
+# graphes, cf. git-crm.ttl).
+#
+# Conventions :
+#   - IRI de chaque individu : nar:<slug-lisible>, base nar: de commits.ttl.
+#   - Un meme individu type differemment par deux vagues n'est pas une
+#     contradiction (le CRM ne declare aucune disjointness) : la tension
+#     s'enregistre comme assertion (nar:Proposition ou E13), pas en
+#     supprimant un typage.
+#   - Regle anti-hijacking : aucune contrainte sur les termes officiels du
+#     CRM et de ses extensions ; une flèche maison, si besoin, est une
+#     sous-propriété d'une P officielle déclarée ici.
+#
+# Vides assumés (prêts à recevoir les premieres saisies sans retouche) :
+#   - Acteurs (E39), Places (E53), objets numériques et dépôts Git cités
+#     (crmdig:D1), propositions et spans temporels.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Proprietes maison de l'ABox (sous-proprietes des P officielles du CRM,
+# aucune contrainte sur les termes officiels, cf. regle anti-hijacking)
+# (aucune pour l'instant)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Acteurs (E39)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Individus et depot Git cites dans une controverse (crmdig:D1_Digital_Object,
+# aucune classe git, cf. module git-crm)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Places et perimetres (E53, GeoSPARQL)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Propositions, assertions et tensions (nar:Proposition, E13)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Spans temporels (E52)
+# ---------------------------------------------------------------------------

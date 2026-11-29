@@ -1,0 +1,672 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix crm:    <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmsci: <http://www.cidoc-crm.org/extensions/crmsci/> .
+@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .
+@prefix crmgeo: <http://www.cidoc-crm.org/extensions/crmgeo/> .
+@prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
+@prefix bridge: <http://example.org/ontology/sna-onto-bridge#> .
+
+# =============================================================================
+#  Ontologie de pont : CIDOC CRM (base) + CRMsci + CRMinf + CRMgeo + CRMdig + NOnt + Git (module maison)
+#  Versions visees : CIDOC CRM 7.1.3 / CRMsci 3.2 / CRMinf 1.2.1 / CRMgeo 2.0.1 / CRMdig 5.0
+#  Narrative (NOnt) : integre par coexistence d'IRIs (imports NOnt + OWL-Time), aucun axiome maison.
+#  Git (module maison, lui-meme une ontologie locale) : import par le pont, vocabulaire dans son fichier, aucun axiome Git dans le pont.
+#
+#  Statuts d'alignement (annotation d'axiome bridge:alignmentStatus) :
+#    official          : declare dans la specification de l'extension
+#    derived           : deduit par transitivite (ancrage explicite sur la base)
+#    official-reverse  : sous-classe de la BASE vers l'EXTENSION (CRMsci 3.2 / CRMinf 1.2.1)
+#    proposed          : choix de modelisation a valider
+#  Les axiomes sans annotation sont dans les sections A et B et sont tous 'official' ou 'derived'
+#  (le statut est indique en commentaire).
+# =============================================================================
+
+<http://example.org/ontology/sna-onto-bridge> a owl:Ontology ;
+    rdfs:label "Pont CIDOC CRM base - CRMsci - CRMinf - CRMgeo - CRMdig - NOnt - Git"@fr ;
+    rdfs:comment "Importe CIDOC CRM 7.1.3, CRMsci 3.2, CRMinf 1.2.1, CRMgeo 2.0.1, CRMdig 5.0, le module narratif NOnt (dlnarratives.eu), le module Git (konsilion.github.io/Narragora/git) et OWL-Time officiel du W3C, et ancre explicitement chaque classe et propriete d'extension sur le CRM de base (SubClassOf / subPropertyOf). Le module Git integre le protocole d'enquete par depots Git (commit, branche, merge, fork), aligne sur le CRM base dans son propre fichier, aucune classe ni axiome Git dans le pont. L'integration narratif se fait uniquement par coexistence d'IRIs : les 12 IRIs CRM du module NOnt existent a l'IRI identique dans le CRM 7.1.3 ; le catalog resout l'import CRM 7.1.1 du module sur la copie locale CRM 7.1.3 (une seule copie physique du CRM) ; OWL-Time donne un referent aux equivalences nar:after ≡ time:after et nar:before ≡ time:before. Aucun axiome d'integration maison."@fr ;
+    owl:imports <http://www.cidoc-crm.org/cidoc-crm/7.1.3/> ,
+                <http://www.cidoc-crm.org/extensions/crmsci/3.2/> ,
+                <http://www.cidoc-crm.org/extensions/crminf/1.2.1/> ,
+                <http://www.cidoc-crm.org/extensions/crmgeo/2.0.1/> ,
+                <http://www.cidoc-crm.org/extensions/crmdig/5.0/> ,
+                <https://konsilion.github.io/Narragora/TBox/Imports/Imports_Locaux/narrative-ontology.ttl> ,
+                <https://konsilion.github.io/Narragora/TBox/Imports/Imports_Locaux/git-crm.ttl> ,
+                <http://www.w3.org/2006/time> .
+    # Imports epingles sur les versions officielles (URLs identiques a celles que
+    # les fichiers officiels s'importent entre eux). Les URLs non versionnees
+    # servent "la derniere version officielle" : ne pas les utiliser, sinon
+    # l'import changerait silencieusement a la prochaine publication (ex. 7.4).
+    # Git (module maison, "Imports/Imports_Locaux/git-crm.ttl", resolu par le catalog) :
+    # vocabulaire du protocole d'enquete Git (Commit, Branch, Merge, Fork), aligne sur
+    # le CRM base 7.1.3 dans son propre fichier ; le pont n'asserte rien de Git.
+    # NOnt (module narratif local, "Imports/Imports_Locaux/narrative-ontology.ttl", charge en reference
+    # via le catalog) : son import CRM 7.1.1 du gitlab FORTH est resolu par le catalog
+    # sur la copie locale CRM 7.1.3, pour qu'une seule copie physique du CRM se charge.
+    # OWL-Time (http://www.w3.org/2006/time) : recommandation W3C "Time Ontology in OWL",
+    # copie locale Imports/OWL-Time_v2026.ttl resolue via le catalog ; elle donne
+    # un referent aux equivalences nar:after/time:after et nar:before/time:before du module.
+    # CRMgeo 2.0.1 importe lui-meme GeoSPARQL 1.1 (<http://www.opengis.net/ont/geosparql#1.1>) et
+    # WGS84 1.22 (<http://www.w3.org/2003/01/geo/wgs84_pos#>) ; copies locales dans "Imports"
+    # (GeoSPARQL_v1.1.ttl, WGS84_pos_v1.22.rdf) resolvees via catalog-v001.xml.
+    # CRMdig 5.0 importe lui-meme CRM 7.1.3 et CRMsci 3.2 (deja locaux, aucun vocabulaire imbrique nouveau).
+
+bridge:alignmentStatus a owl:AnnotationProperty ;
+    rdfs:label "alignment status"@en ;
+    rdfs:comment "official | derived | official-reverse | proposed"@en .
+
+
+# ---------------------------------------------------------------------------
+# 0. Declarations (pour que les classes restent visibles meme si un import echoue)
+#    CRM base + CRMsci + CRMinf + CRMgeo 2.0.1 + CRMdig 5.0 (+ stubs GeoSPARQL/WGS84 cibles de CRMgeo,
+#    + proprietes O de CRMsci 3.2 et J de CRMinf 1.2.1)
+# ---------------------------------------------------------------------------
+crm:E1_CRM_Entity a owl:Class ; rdfs:label "E1 CRM Entity"@en .
+crm:E2_Temporal_Entity a owl:Class ; rdfs:label "E2 Temporal Entity"@en .
+crm:E5_Event a owl:Class ; rdfs:label "E5 Event"@en .
+crm:E7_Activity a owl:Class ; rdfs:label "E7 Activity"@en .
+crm:E11_Modification a owl:Class ; rdfs:label "E11 Modification"@en .
+crm:E12_Production a owl:Class ; rdfs:label "E12 Production"@en .
+crm:E13_Attribute_Assignment a owl:Class ; rdfs:label "E13 Attribute Assignment"@en .
+crm:E16_Measurement a owl:Class ; rdfs:label "E16 Measurement"@en .
+crm:E18_Physical_Thing a owl:Class ; rdfs:label "E18 Physical Thing"@en .
+crm:E26_Physical_Feature a owl:Class ; rdfs:label "E26 Physical Feature"@en .
+crm:E27_Site a owl:Class ; rdfs:label "E27 Site"@en .
+crm:E53_Place a owl:Class ; rdfs:label "E53 Place"@en .
+crm:E54_Dimension a owl:Class ; rdfs:label "E54 Dimension"@en .
+crm:E55_Type a owl:Class ; rdfs:label "E55 Type"@en .
+# E59 Primitive Value : volontairement NON declaree ici. Le RDFS officiel CRM 7.1.3
+# ne lui donne pas d'URI (les valeurs primitives y sont interpretees comme rdfs:Literal,
+# decision CRM-SIG). Meme logique que I6 : pas d'URI maison dans le namespace officiel.
+crm:E63_Beginning_of_Existence a owl:Class ; rdfs:label "E63 Beginning of Existence"@en .
+crm:E70_Thing a owl:Class ; rdfs:label "E70 Thing"@en .
+crm:E80_Part_Removal a owl:Class ; rdfs:label "E80 Part Removal"@en .
+crm:E89_Propositional_Object a owl:Class ; rdfs:label "E89 Propositional Object"@en .
+crm:E4_Period a owl:Class ; rdfs:label "E4 Period"@en .
+crm:E22_Human-Made_Object a owl:Class ; rdfs:label "E22 Human-Made Object"@en .
+crm:E29_Design_or_Procedure a owl:Class ; rdfs:label "E29 Design or Procedure"@en .
+crm:E31_Document a owl:Class ; rdfs:label "E31 Document"@en .
+crm:E52_Time-Span a owl:Class ; rdfs:label "E52 Time-Span"@en .
+crm:E65_Creation a owl:Class ; rdfs:label "E65 Creation"@en .
+crm:E73_Information_Object a owl:Class ; rdfs:label "E73 Information Object"@en .
+crm:E92_Spacetime_Volume a owl:Class ; rdfs:label "E92 Spacetime Volume"@en .
+
+crminf:I1_Argumentation a owl:Class ; rdfs:label "I1 Argumentation"@en .
+crminf:I2_Belief a owl:Class ; rdfs:label "I2 Belief"@en .
+crminf:I3_Inference_Logic a owl:Class ; rdfs:label "I3 Inference Logic"@en .
+crminf:I4_Proposition_Set a owl:Class ; rdfs:label "I4 Proposition Set"@en .
+crminf:I5_Inference_Making a owl:Class ; rdfs:label "I5 Inference Making"@en .
+crminf:I7_Belief_Adoption a owl:Class ; rdfs:label "I7 Belief Adoption"@en .
+crminf:I10_Provenance_Statement a owl:Class ; rdfs:label "I10 Provenance Statement"@en .
+crminf:I11_Situation a owl:Class ; rdfs:label "I11 Situation"@en .
+crminf:I12_Adopted_Belief a owl:Class ; rdfs:label "I12 Adopted Belief"@en .
+crminf:I13_Intended_Meaning_Belief a owl:Class ; rdfs:label "I13 Intended Meaning Belief"@en .
+crminf:I14_Provenance_Belief a owl:Class ; rdfs:label "I14 Provenance Belief"@en .
+crminf:I15_Provenance_Assessment a owl:Class ; rdfs:label "I15 Provenance Assessment"@en .
+crminf:I16_Meaning_Comprehension a owl:Class ; rdfs:label "I16 Meaning Comprehension"@en .
+crminf:I17_One-Proposition_Set a owl:Class ; rdfs:label "I17 One-Proposition Set"@en .
+
+# --- Proprietes J de CRMinf 1.2.1 (52 rdf:Property officielles) ---
+crminf:J1_used_as_premise a rdf:Property ; rdfs:label "J1 used as premise"@en .
+crminf:J1i_was_premise_for a rdf:Property ; rdfs:label "J1i was premise for"@en .
+crminf:J2_concluded_that a rdf:Property ; rdfs:label "J2 concluded that"@en .
+crminf:J2i_was_concluded_by a rdf:Property ; rdfs:label "J2i was concluded by"@en .
+crminf:J3_applied a rdf:Property ; rdfs:label "J3 applied"@en .
+crminf:J3i_was_applied_by a rdf:Property ; rdfs:label "J3i was applied by"@en .
+crminf:J4_that a rdf:Property ; rdfs:label "J4 that"@en .
+crminf:J4i_is_subject_of a rdf:Property ; rdfs:label "J4i is subject of"@en .
+crminf:J5_holds_to_be a rdf:Property ; rdfs:label "J5 holds to be"@en .
+crminf:J7_is_based_on_evidence_from a rdf:Property ; rdfs:label "J7 is based on evidence from"@en .
+crminf:J7i_is_evidence_for a rdf:Property ; rdfs:label "J7i is evidence for"@en .
+crminf:J13_adopted_interpretation a rdf:Property ; rdfs:label "J13 adopted interpretation"@en .
+crminf:J13i_was_concluded_by a rdf:Property ; rdfs:label "J13i was concluded by"@en .
+crminf:J14_adopted_interpretation_of a rdf:Property ; rdfs:label "J14 adopted interpretation of"@en .
+crminf:J14i_has_adopted_interpretation a rdf:Property ; rdfs:label "J14i has adopted interpretation"@en .
+crminf:J15_assumed_meaning a rdf:Property ; rdfs:label "J15 assumed meaning"@en .
+crminf:J15i_was_assumed_by a rdf:Property ; rdfs:label "J15i was assumed by"@en .
+crminf:J16_assumed_meaning a rdf:Property ; rdfs:label "J16 assumed meaning"@en .
+crminf:J16i_is_supposed_meaning_in a rdf:Property ; rdfs:label "J16i is supposed meaning in"@en .
+crminf:J17_about a rdf:Property ; rdfs:label "J17 about"@en .
+crminf:J17i_has_interpretation a rdf:Property ; rdfs:label "J17i has interpretation"@en .
+crminf:J18_assumed_provenance a rdf:Property ; rdfs:label "J18 assumed provenance"@en .
+crminf:J18i_was_assumed_by a rdf:Property ; rdfs:label "J18i was assumed by"@en .
+crminf:J19_that a rdf:Property ; rdfs:label "J19 that"@en .
+crminf:J19i_is_subject_of a rdf:Property ; rdfs:label "J19i is subject of"@en .
+crminf:J20_is_about_the_provenance_of a rdf:Property ; rdfs:label "J20 is about the provenance of"@en .
+crminf:J20i_has_provenance_claim a rdf:Property ; rdfs:label "J20i has provenance claim"@en .
+crminf:J21_concluded_provenance a rdf:Property ; rdfs:label "J21 concluded provenance"@en .
+crminf:J21i_was_assessed_by a rdf:Property ; rdfs:label "J21i was assessed by"@en .
+crminf:J22_interpreted_meaning_of a rdf:Property ; rdfs:label "J22 interpreted meaning of"@en .
+crminf:J22i_was_interpreted_by a rdf:Property ; rdfs:label "J22i was interpreted by"@en .
+crminf:J23_interpreted_meaning_as a rdf:Property ; rdfs:label "J23 interpreted meaning as"@en .
+crminf:J23i_was_interpretation_by a rdf:Property ; rdfs:label "J23i was interpretation by"@en .
+crminf:J24_held_at_least_for a rdf:Property ; rdfs:label "J24 held at least for"@en .
+crminf:J24i_is_at_least_validity_of a rdf:Property ; rdfs:label "J24i is at least validity of"@en .
+crminf:J25_is_encoded_by a rdf:Property ; rdfs:label "J25 is encoded by"@en .
+crminf:J26_has_unambiguous_description a rdf:Property ; rdfs:label "J26 has unambiguous description"@en .
+crminf:J26i_describes_the_formal_meaning_of a rdf:Property ; rdfs:label "J26i describes the formal meaning of"@en .
+crminf:J27_that_the_formal_meaning_of a rdf:Property ; rdfs:label "J27 that the formal meaning of"@en .
+crminf:J27i_has_a_meaning_belief a rdf:Property ; rdfs:label "J27i has a meaning belief"@en .
+crminf:J28_contains_entity_reference a rdf:Property ; rdfs:label "J28 contains entity reference"@en .
+crminf:J28i_is_referred_to_in a rdf:Property ; rdfs:label "J28i is referred to in"@en .
+crminf:J29_contains_property_type a rdf:Property ; rdfs:label "J29 contains property type"@en .
+crminf:J29i_is_property_type_in a rdf:Property ; rdfs:label "J29i is property type in"@en .
+crminf:J30_has_domain a rdf:Property ; rdfs:label "J30 has domain"@en .
+crminf:J30i_is_domain_of a rdf:Property ; rdfs:label "J30i is domain of"@en .
+crminf:J31_has_range a rdf:Property ; rdfs:label "J31 has range"@en .
+crminf:J31i_is_range_of a rdf:Property ; rdfs:label "J31i is range of"@en .
+crminf:J32_has_property_type a rdf:Property ; rdfs:label "J32 has property type"@en .
+crminf:J32i_is_property_type_of a rdf:Property ; rdfs:label "J32i is property type of"@en .
+crminf:J33_assigned_propositions a rdf:Property ; rdfs:label "J33 assigned propositions"@en .
+crminf:J33i_is_assigned_by a rdf:Property ; rdfs:label "J33i is assigned by"@en .
+
+crmsci:S1_Matter_Removal a owl:Class ; rdfs:label "S1 Matter Removal"@en .
+crmsci:S2_Sample_Taking a owl:Class ; rdfs:label "S2 Sample Taking"@en .
+crmsci:S3_Measurement_by_Sampling a owl:Class ; rdfs:label "S3 Measurement by Sampling"@en .
+crmsci:S4_Single_Observation a owl:Class ; rdfs:label "S4 Single Observation"@en .
+crmsci:S5_Inference_Making a owl:Class ; rdfs:label "S5 Inference Making"@en .
+crmsci:S6_Data_Evaluation a owl:Class ; rdfs:label "S6 Data Evaluation"@en .
+crmsci:S7_Simulation_or_Prediction a owl:Class ; rdfs:label "S7 Simulation or Prediction"@en .
+crmsci:S8_Categorical_Hypothesis_Building a owl:Class ; rdfs:label "S8 Categorical Hypothesis Building"@en .
+crmsci:S9_Property_Type a owl:Class ; rdfs:label "S9 Property Type"@en .
+crmsci:S10_Material_Substantial a owl:Class ; rdfs:label "S10 Material Substantial"@en .
+crmsci:S11_Amount_of_Matter a owl:Class ; rdfs:label "S11 Amount of Matter"@en .
+crmsci:S12_Amount_of_Fluid a owl:Class ; rdfs:label "S12 Amount of Fluid"@en .
+crmsci:S13_Sample a owl:Class ; rdfs:label "S13 Sample"@en .
+crmsci:S14_Fluid_Body a owl:Class ; rdfs:label "S14 Fluid Body"@en .
+crmsci:S15_Observable_Entity a owl:Class ; rdfs:label "S15 Observable Entity"@en .
+crmsci:S17_Physical_Genesis a owl:Class ; rdfs:label "S17 Physical Genesis"@en .
+crmsci:S18_Alteration a owl:Class ; rdfs:label "S18 Alteration"@en .
+crmsci:S19_Encounter_Event a owl:Class ; rdfs:label "S19 Encounter Event"@en .
+crmsci:S20_Rigid_Physical_Feature a owl:Class ; rdfs:label "S20 Rigid Physical Feature"@en .
+crmsci:S21_Measurement a owl:Class ; rdfs:label "S21 Measurement"@en .
+crmsci:S22_Segment_of_Matter a owl:Class ; rdfs:label "S22 Segment of Matter"@en .
+crmsci:S23_Position_Determination a owl:Class ; rdfs:label "S23 Position Determination"@en .
+crmsci:S24_Sample_Splitting a owl:Class ; rdfs:label "S24 Sample Splitting"@en .
+crmsci:S25_Relative_Dimension a owl:Class ; rdfs:label "S25 Relative Dimension"@en .
+crmsci:S26_Angle a owl:Class ; rdfs:label "S26 Angle"@en .
+crmsci:S27_Observation a owl:Class ; rdfs:label "S27 Observation"@en .
+crmsci:S28_Observable_Situation a owl:Class ; rdfs:label "S28 Observable Situation"@en .
+crmsci:S29_Observable_Proposition a owl:Class ; rdfs:label "S29 Observable Proposition"@en .
+
+# --- Proprietes O de CRMsci 3.2 (77 rdf:Property officielles) ---
+crmsci:O1_diminished a rdf:Property ; rdfs:label "O1 diminished"@en .
+crmsci:O1i_was_diminished_by a rdf:Property ; rdfs:label "O1i was diminished by"@en .
+crmsci:O2_removed a rdf:Property ; rdfs:label "O2 removed"@en .
+crmsci:O2i_was_removed_by a rdf:Property ; rdfs:label "O2i was removed by"@en .
+crmsci:O3_sampled_from a rdf:Property ; rdfs:label "O3 sampled from"@en .
+crmsci:O3i_was_sample_by a rdf:Property ; rdfs:label "O3i was sample by"@en .
+crmsci:O4_sampled_at a rdf:Property ; rdfs:label "O4 sampled at"@en .
+crmsci:O4i_was_sampling_location_of a rdf:Property ; rdfs:label "O4i was sampling location of"@en .
+crmsci:O5_removed a rdf:Property ; rdfs:label "O5 removed"@en .
+crmsci:O5i_was_removed_by a rdf:Property ; rdfs:label "O5i was removed by"@en .
+crmsci:O6_is_former_or_current_part_of a rdf:Property ; rdfs:label "O6 is former or current part of"@en .
+crmsci:O6i_has_former_or_current_part a rdf:Property ; rdfs:label "O6i has former or current part"@en .
+crmsci:O7_confines a rdf:Property ; rdfs:label "O7 confines"@en .
+crmsci:O7i_is_confined_by a rdf:Property ; rdfs:label "O7i is confined by"@en .
+crmsci:O8_observed a rdf:Property ; rdfs:label "O8 observed"@en .
+crmsci:O8i_was_observed_by a rdf:Property ; rdfs:label "O8i was observed by"@en .
+crmsci:O9_observed_property_type a rdf:Property ; rdfs:label "O9 observed property type"@en .
+crmsci:O9i_property_type_was_observed_by a rdf:Property ; rdfs:label "O9i property type was observed by"@en .
+crmsci:O10_assigned_dimension a rdf:Property ; rdfs:label "O10 assigned dimension"@en .
+crmsci:O10i_dimension_was_assigned_by a rdf:Property ; rdfs:label "O10i dimension was assigned by"@en .
+crmsci:O11_described a rdf:Property ; rdfs:label "O11 described"@en .
+crmsci:O11i_was_described_by a rdf:Property ; rdfs:label "O11i was described by"@en .
+crmsci:O12_has_dimension a rdf:Property ; rdfs:label "O12 has dimension"@en .
+crmsci:O12i_is_dimension_of a rdf:Property ; rdfs:label "O12i is dimension of"@en .
+crmsci:O13_triggered a rdf:Property ; rdfs:label "O13 triggered"@en .
+crmsci:O13i_was_triggered_by a rdf:Property ; rdfs:label "O13i was triggered by"@en .
+crmsci:O15_occupied a rdf:Property ; rdfs:label "O15 occupied"@en .
+crmsci:O15i_was_occupied_by a rdf:Property ; rdfs:label "O15i was occupied by"@en .
+crmsci:O16_observed_value a rdf:Property ; rdfs:label "O16 observed value"@en .
+crmsci:O16i_value_was_observed_by a rdf:Property ; rdfs:label "O16i value was observed by"@en .
+crmsci:O17_generated a rdf:Property ; rdfs:label "O17 generated"@en .
+crmsci:O17i_was_generated_by a rdf:Property ; rdfs:label "O17i was generated by"@en .
+crmsci:O18_altered a rdf:Property ; rdfs:label "O18 altered"@en .
+crmsci:O18i_was_altered_by a rdf:Property ; rdfs:label "O18i was altered by"@en .
+crmsci:O19_encountered_object a rdf:Property ; rdfs:label "O19 encountered object"@en .
+crmsci:O19i_was_object_encountered_through a rdf:Property ; rdfs:label "O19i was object encountered through"@en .
+crmsci:O20_sampled_from_type_of_part a rdf:Property ; rdfs:label "O20 sampled from type of part"@en .
+crmsci:O20i_type_of_part_was_sampled_by a rdf:Property ; rdfs:label "O20i type of part was sampled by"@en .
+crmsci:O21_encountered_at a rdf:Property ; rdfs:label "O21 encountered at"@en .
+crmsci:O21i_witnessed_encounter a rdf:Property ; rdfs:label "O21i witnessed encounter"@en .
+crmsci:O23_is_defined_by a rdf:Property ; rdfs:label "O23 is defined by"@en .
+crmsci:O23i_defines a rdf:Property ; rdfs:label "O23i defines"@en .
+crmsci:O24_measured a rdf:Property ; rdfs:label "O24 measured"@en .
+crmsci:O24i_was_measured_by a rdf:Property ; rdfs:label "O24i was measured by"@en .
+crmsci:O25_contains a rdf:Property ; rdfs:label "O25 contains"@en .
+crmsci:O25i_is_contained_in a rdf:Property ; rdfs:label "O25i is contained in"@en .
+crmsci:O27_split a rdf:Property ; rdfs:label "O27 split"@en .
+crmsci:O27i_was_source_for a rdf:Property ; rdfs:label "O27i was source for"@en .
+crmsci:O28_is_conceptually_greater_than a rdf:Property ; rdfs:label "O28 is conceptually greater than"@en .
+crmsci:O28i_is_conceptually_less_than a rdf:Property ; rdfs:label "O28i is conceptually less than"@en .
+crmsci:O29_removed_sub-sample a rdf:Property ; rdfs:label "O29 removed sub-sample"@en .
+crmsci:O29i_was_sub-sample_removed_by a rdf:Property ; rdfs:label "O29i was sub-sample removed by"@en .
+crmsci:O30_determined_position a rdf:Property ; rdfs:label "O30 determined position"@en .
+crmsci:O31_has_validity_time-span a rdf:Property ; rdfs:label "O31 has validity time-span"@en .
+crmsci:O31i_is_time-span_validity_for a rdf:Property ; rdfs:label "O31i is time-span validity for"@en .
+crmsci:O32_determined_position_of a rdf:Property ; rdfs:label "O32 determined position of"@en .
+crmsci:O32i_was_located_by a rdf:Property ; rdfs:label "O32i was located by"@en .
+crmsci:O33_is_relative_to a rdf:Property ; rdfs:label "O33 is relative to"@en .
+crmsci:O33i_has_relative_dimension a rdf:Property ; rdfs:label "O33i has relative dimension"@en .
+crmsci:O34_has_vertex a rdf:Property ; rdfs:label "O34 has vertex"@en .
+crmsci:O34i_is_vertex_of a rdf:Property ; rdfs:label "O34i is vertex of"@en .
+crmsci:O35_observed_entity a rdf:Property ; rdfs:label "O35 observed entity"@en .
+crmsci:O35i_was_observed_by a rdf:Property ; rdfs:label "O35i was observed by"@en .
+crmsci:O36_expressed_the_observed_as a rdf:Property ; rdfs:label "O36 expressed the observed as"@en .
+crmsci:O36i_was_the_expression_of a rdf:Property ; rdfs:label "O36i was the expression of"@en .
+crmsci:O37_expressed_the_observed_as_observable_proposition a rdf:Property ; rdfs:label "O37 expressed the observed as observable proposition"@en .
+crmsci:O37i_was_observable_proposition_characterized_by a rdf:Property ; rdfs:label "O37i was observable proposition characterized by"@en .
+crmsci:O38_has_domain a rdf:Property ; rdfs:label "O38 has domain"@en .
+crmsci:O38i_is_domain_of a rdf:Property ; rdfs:label "O38i is domain of"@en .
+crmsci:O39_observed_dimension a rdf:Property ; rdfs:label "O39 observed dimension"@en .
+crmsci:O39i_was_observed_in a rdf:Property ; rdfs:label "O39i was observed in"@en .
+crmsci:O40_refers_to_observable_entity a rdf:Property ; rdfs:label "O40 refers to observable entity"@en .
+crmsci:O40i_is_referred_to_in a rdf:Property ; rdfs:label "O40i is referred to in"@en .
+crmsci:O41_measured_dimension a rdf:Property ; rdfs:label "O41 measured dimension"@en .
+crmsci:O41i_was_measured_in a rdf:Property ; rdfs:label "O41i was measured in"@en .
+crmsci:O42_used_result_of a rdf:Property ; rdfs:label "O42 used result of"@en .
+crmsci:O42i_results_contributed_to a rdf:Property ; rdfs:label "O42i results contributed to"@en .
+
+# --- CRMgeo 2.0.1 (Stable ; versionInfo "May, 2026" ; compatible CRM 7.1.3, GeoSPARQL 1.1, WGS84 1.22) ---
+crmgeo:SP1_Phenomenal_Spacetime_Volume a owl:Class ; rdfs:label "SP1 Phenomenal Spacetime Volume"@en .
+crmgeo:SP2_Phenomenal_Place a owl:Class ; rdfs:label "SP2 Phenomenal Place"@en .
+crmgeo:SP3_Reference_Space a owl:Class ; rdfs:label "SP3 Reference Space"@en .
+crmgeo:SP4_Spatial_Coordinate_Reference_System a owl:Class ; rdfs:label "SP4 Spatial Coordinate Reference System"@en .
+crmgeo:SP6_Declarative_Place a owl:Class ; rdfs:label "SP6 Declarative Place"@en .
+crmgeo:SP7_Declarative_Spacetime_Volume a owl:Class ; rdfs:label "SP7 Declarative Spacetime Volume"@en .
+crmgeo:SP10_DeclarativeTime-Span a owl:Class ; rdfs:label "SP10 Declarative Time-Span"@en .
+crmgeo:SP11_Temporal_Reference_System a owl:Class ; rdfs:label "SP11 Temporal Reference System"@en .
+crmgeo:SP13_Phenomenal_Time-Span a owl:Class ; rdfs:label "SP13 Phenomenal Time-Span"@en .
+crmgeo:Q2_occupied a rdf:Property ; rdfs:label "Q2 occupied"@en .
+crmgeo:Q2i_is_occupied_by a rdf:Property ; rdfs:label "Q2i is occupied by"@en .
+crmgeo:Q3_has_temporal_projection a rdf:Property ; rdfs:label "Q3 has temporal projection"@en .
+crmgeo:Q3i_is_temporal_projection_of a rdf:Property ; rdfs:label "Q3i is temporal projection of"@en .
+crmgeo:Q4_has_spatial_projection a rdf:Property ; rdfs:label "Q4 has spatial projection"@en .
+crmgeo:Q4i_is_spatial_projection_of a rdf:Property ; rdfs:label "Q4i is spatial projection of"@en .
+crmgeo:Q5_defined_in a rdf:Property ; rdfs:label "Q5 defined in"@en .
+crmgeo:Q5i_is_reference_space_for a rdf:Property ; rdfs:label "Q5i is reference space for"@en .
+crmgeo:Q6_is_at_rest_in_relation_to a rdf:Property ; rdfs:label "Q6 is at rest in relation to"@en .
+crmgeo:Q6i_rests_in_relation_to a rdf:Property ; rdfs:label "Q6i rests in relation to"@en .
+crmgeo:Q7_describes a rdf:Property ; rdfs:label "Q7 describes"@en .
+crmgeo:Q7i_is_described_by a rdf:Property ; rdfs:label "Q7i is described by"@en .
+crmgeo:Q8_is_fixed_on a rdf:Property ; rdfs:label "Q8 is fixed on"@en .
+crmgeo:Q8i_fixes a rdf:Property ; rdfs:label "Q8i fixes"@en .
+crmgeo:Q9_place_is_expressed_in_terms_of a rdf:Property ; rdfs:label "Q9 place is expressed in terms of"@en .
+crmgeo:Q9i_expresses_place a rdf:Property ; rdfs:label "Q9i expresses place"@en .
+crmgeo:Q10_place_is_defined_by a rdf:Property ; rdfs:label "Q10 place is defined by"@en .
+crmgeo:Q11_approximates_place a rdf:Property ; rdfs:label "Q11 approximates place"@en .
+crmgeo:Q11i_place_is_approximated_by a rdf:Property ; rdfs:label "Q11i place is approximated by"@en .
+crmgeo:Q12_approximates_spacetime a rdf:Property ; rdfs:label "Q12 approximates spacetime"@en .
+crmgeo:Q12i_spacetime_is_approximated_by a rdf:Property ; rdfs:label "Q12i spacetime is approximated by"@en .
+crmgeo:Q13_approximates_time a rdf:Property ; rdfs:label "Q13 approximates time"@en .
+crmgeo:Q13i_time_is_approximated_by a rdf:Property ; rdfs:label "Q13i time is approximated by"@en .
+crmgeo:Q14i_time_is_defined_by a rdf:Property ; rdfs:label "Q14i time is defined by"@en .
+crmgeo:Q15_time_is_expressed_in_terms_of a rdf:Property ; rdfs:label "Q15 time is expressed in terms of"@en .
+crmgeo:Q15i_expresses_time a rdf:Property ; rdfs:label "Q15i expresses time"@en .
+crmgeo:Q16i_spacetime_volume_is_defined_by a rdf:Property ; rdfs:label "Q16i spacetime volume is defined by"@en .
+crmgeo:Q17_time_is_expressed_in_terms_of a rdf:Property ; rdfs:label "Q17 time is expressed in terms of"@en .
+crmgeo:Q17i_expresses_time a rdf:Property ; rdfs:label "Q17i expresses time"@en .
+crmgeo:Q18_place_is_expressed_in_terms_of a rdf:Property ; rdfs:label "Q18 place is expressed in terms of"@en .
+crmgeo:Q18i_expresses_place a rdf:Property ; rdfs:label "Q18i expresses place"@en .
+crmgeo:Q19_has_reference_event a rdf:Property ; rdfs:label "Q19 has reference event"@en .
+crmgeo:Q19i_is_reference_event_of a rdf:Property ; rdfs:label "Q19i is reference event of"@en .
+
+# --- CRMdig 5.0 (Stable ; versionInfo "October, 2025" ; compatible CRM 7.1.3, CRMsci 3.2) ---
+# Classes : D4-D6, D15-D28, D31-D34 n'existent pas en 5.0 (numerotation sautee).
+# D21 Person Name et D23 Room existaient en 3.2.1 ; supprimes des la refonte 4.0
+# (le 5.0 a exactement les memes 14 classes que le 4.0, verifie sur les XML de declarations).
+crmdig:D1_Digital_Object a owl:Class ; rdfs:label "D1 Digital Object"@en .
+crmdig:D2_Digitization_Process a owl:Class ; rdfs:label "D2 Digitization Process"@en .
+crmdig:D3_Formal_Derivation a owl:Class ; rdfs:label "D3 Formal Derivation"@en .
+crmdig:D7_Digital_Machine_Event a owl:Class ; rdfs:label "D7 Digital Machine Event"@en .
+crmdig:D8_Digital_Device a owl:Class ; rdfs:label "D8 Digital Device"@en .
+crmdig:D9_Data_Object a owl:Class ; rdfs:label "D9 Data Object"@en .
+crmdig:D10_Software_Execution a owl:Class ; rdfs:label "D10 Software Execution"@en .
+crmdig:D11_Digital_Measurement_Event a owl:Class ; rdfs:label "D11 Digital Measurement Event"@en .
+crmdig:D12_Data_Transfer_Event a owl:Class ; rdfs:label "D12 Data Transfer Event"@en .
+crmdig:D13_Digital_Information_Carrier a owl:Class ; rdfs:label "D13 Digital Information Carrier"@en .
+crmdig:D14_Software a owl:Class ; rdfs:label "D14 Software"@en .
+crmdig:D29_Annotation_Object a owl:Class ; rdfs:label "D29 Annotation Object"@en .
+crmdig:D30_Annotation_Event a owl:Class ; rdfs:label "D30 Annotation Event"@en .
+crmdig:D35_Area a owl:Class ; rdfs:label "D35 Area"@en .
+# Proprietes L (43 rdf:Property au RDFS officiel : 22 declarees + 21 inverses ; L54 sans inverse) :
+crmdig:L1_digitized a rdf:Property ; rdfs:label "L1 digitized"@en .
+crmdig:L1i_was_digitized_by a rdf:Property ; rdfs:label "L1i was digitized by"@en .
+crmdig:L2_used_as_source a rdf:Property ; rdfs:label "L2 used as source"@en .
+crmdig:L2i_was_source_for a rdf:Property ; rdfs:label "L2i was source for"@en .
+crmdig:L10_had_input a rdf:Property ; rdfs:label "L10 had input"@en .
+crmdig:L10i_was_input_of a rdf:Property ; rdfs:label "L10i was input of"@en .
+crmdig:L11_had_output a rdf:Property ; rdfs:label "L11 had output"@en .
+crmdig:L11i_was_output_of a rdf:Property ; rdfs:label "L11i was output of"@en .
+crmdig:L12_happened_on_device a rdf:Property ; rdfs:label "L12 happened on device"@en .
+crmdig:L12i_was_device_for a rdf:Property ; rdfs:label "L12i was device for"@en .
+crmdig:L13_used_parameters a rdf:Property ; rdfs:label "L13 used parameters"@en .
+crmdig:L13i_parameters_for a rdf:Property ; rdfs:label "L13i parameters for"@en .
+crmdig:L14_transferred a rdf:Property ; rdfs:label "L14 transferred"@en .
+crmdig:L14i_was_transferred_by a rdf:Property ; rdfs:label "L14i was transferred by"@en .
+crmdig:L15_has_sender a rdf:Property ; rdfs:label "L15 has sender"@en .
+crmdig:L15i_was_sender_for a rdf:Property ; rdfs:label "L15i was sender for"@en .
+crmdig:L16_has_receiver a rdf:Property ; rdfs:label "L16 has receiver"@en .
+crmdig:L16i_was_receiver_of a rdf:Property ; rdfs:label "L16i was receiver of"@en .
+crmdig:L18_has_modified a rdf:Property ; rdfs:label "L18 has modified"@en .
+crmdig:L18i_was_modified_by a rdf:Property ; rdfs:label "L18i was modified by"@en .
+crmdig:L19_stores a rdf:Property ; rdfs:label "L19 stores"@en .
+crmdig:L19i_is_stored_on a rdf:Property ; rdfs:label "L19i is stored on"@en .
+crmdig:L20_has_created a rdf:Property ; rdfs:label "L20 has created"@en .
+crmdig:L20i_was_created_by a rdf:Property ; rdfs:label "L20i was created by"@en .
+crmdig:L21_used_as_derivation_source a rdf:Property ; rdfs:label "L21 used as derivation source"@en .
+crmdig:L21i_was_derivation_source_for a rdf:Property ; rdfs:label "L21i was derivation source for"@en .
+crmdig:L22_created_derivative a rdf:Property ; rdfs:label "L22 created derivative"@en .
+crmdig:L22i_was_derivative_created_by a rdf:Property ; rdfs:label "L22i was derivative created by"@en .
+crmdig:L23_used_software_or_firmware a rdf:Property ; rdfs:label "L23 used software or firmware"@en .
+crmdig:L23i_was_software_or_firmware_used_by a rdf:Property ; rdfs:label "L23i was software or firmware used by"@en .
+crmdig:L24_created_logfile a rdf:Property ; rdfs:label "L24 created logfile"@en .
+crmdig:L24i_was_logfile_created_by a rdf:Property ; rdfs:label "L24i was logfile created by"@en .
+crmdig:L43_annotates a rdf:Property ; rdfs:label "L43 annotates"@en .
+crmdig:L43i_is_annotated_by a rdf:Property ; rdfs:label "L43i is annotated by"@en .
+crmdig:L48_created_annotation a rdf:Property ; rdfs:label "L48 created annotation"@en .
+crmdig:L48i_was_annotation_created_by a rdf:Property ; rdfs:label "L48i was annotation created by"@en .
+crmdig:L49_is_primary_area_of a rdf:Property ; rdfs:label "L49 is primary area of"@en .
+crmdig:L49i_has_primary_area a rdf:Property ; rdfs:label "L49i has primary area"@en .
+crmdig:L50_is_propagated_area a rdf:Property ; rdfs:label "L50 is propagated area"@en .
+crmdig:L50i_has_propagated_area a rdf:Property ; rdfs:label "L50i has propagated area"@en .
+crmdig:L54_is_same_as a rdf:Property ; rdfs:label "L54 is same as"@en .
+crmdig:L61_contains_value_set_of a rdf:Property ; rdfs:label "L61 contains value set of"@en .
+crmdig:L61i_has_value_set_representation a rdf:Property ; rdfs:label "L61i has value set representation"@en .
+# Stubs externes cibles de CRMgeo 2.0.1 (classes utilisees par les ancres GeoSPARQL/WGS84) :
+<http://www.opengis.net/ont/geosparql#Feature> a owl:Class ; rdfs:label "Feature (GeoSPARQL)"@en .
+<http://www.opengis.net/ont/geosparql#Geometry> a owl:Class ; rdfs:label "Geometry (GeoSPARQL)"@en .
+<http://www.w3.org/2003/01/geo/wgs84_pos#Point> a owl:Class ; rdfs:label "Point (WGS84)"@en .
+
+# I6 Belief Value : la specification CRMinf 1.2.1 (Stable, derniere version)
+# ne lui donne pas d'URI (« URI: - » dans la spec HTML, absente du RDFS).
+# Rien n'indique qu'une correction est prevue. DECISION (ne rien asserter) :
+#
+#   J5 holds to be (domain I2 Belief, range I6 Belief Value, quantification 1,1)
+#   est inutilisable car I6 n'a pas d'URI officielle.
+#
+#   Contournement adopte : typer la valeur de croyance par P2 has type -> E55 Type
+#   d'un thesaurus local (ex. ConfianceHaute / Incertain / Nie) directement sur
+#   le noeud I2 Belief.
+#
+#   Legitimation : la spec CRMinf utilise elle-meme ce pattern de repli
+#   (P2 has type « Pers.Comm » sur I7 Belief Adoption).
+#
+#   Limites assumees :
+#   (1) perte de la quantification officielle — P2 n'a pas de cardinalite,
+#       la presence d'une valeur de confiance releve de la discipline de saisie ;
+#   (2) le vocabulaire de confiance est un thesaurus local, pas du CRMinf —
+#       statut « maison mais dans les rails officiels ».
+#
+#   Migration prevue : le jour ou I6 obtient une URI officielle, remplacer P2 par
+#   J5 (migration triviale).
+#
+#   Le thesaurus E55 des valeurs de confiance vit dans thesaurus-narragora.ttl,
+#   PAS dans ce pont.
+
+# ---------------------------------------------------------------------------
+# A. Ancrage de chaque classe et propriete d'extension sur le CRM de base (SubClassOf / subPropertyOf)
+# ---------------------------------------------------------------------------
+# --- CRMinf ---
+crminf:I1_Argumentation rdfs:subClassOf crm:E7_Activity .   # official
+crminf:I2_Belief rdfs:subClassOf crm:E2_Temporal_Entity .   # official
+crminf:I3_Inference_Logic rdfs:subClassOf crm:E89_Propositional_Object .   # official
+crminf:I4_Proposition_Set rdfs:subClassOf crm:E89_Propositional_Object .   # official
+crminf:I5_Inference_Making rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crminf:I7_Belief_Adoption rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crminf:I10_Provenance_Statement rdfs:subClassOf crm:E89_Propositional_Object .   # derived (via I4)
+crminf:I11_Situation rdfs:subClassOf crm:E89_Propositional_Object .   # derived (via I4)
+crminf:I12_Adopted_Belief rdfs:subClassOf crm:E2_Temporal_Entity .   # derived (via I2)
+crminf:I13_Intended_Meaning_Belief rdfs:subClassOf crm:E2_Temporal_Entity .   # derived (via I2)
+crminf:I14_Provenance_Belief rdfs:subClassOf crm:E2_Temporal_Entity .   # derived (via I2)
+crminf:I15_Provenance_Assessment rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crminf:I16_Meaning_Comprehension rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crminf:I17_One-Proposition_Set rdfs:subClassOf crm:E89_Propositional_Object .   # derived (via I4)
+
+# --- CRMsci ---
+crmsci:S1_Matter_Removal rdfs:subClassOf crm:E7_Activity .   # official
+crmsci:S2_Sample_Taking rdfs:subClassOf crm:E7_Activity .   # derived (via S1)
+crmsci:S3_Measurement_by_Sampling rdfs:subClassOf crm:E7_Activity .   # derived (via S2, S21)
+crmsci:S4_Single_Observation rdfs:subClassOf crm:E13_Attribute_Assignment .   # official
+crmsci:S5_Inference_Making rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crmsci:S6_Data_Evaluation rdfs:subClassOf crm:E7_Activity .   # derived (via S5)
+crmsci:S7_Simulation_or_Prediction rdfs:subClassOf crm:E7_Activity .   # derived (via S5)
+crmsci:S8_Categorical_Hypothesis_Building rdfs:subClassOf crm:E7_Activity .   # derived (via S5)
+crmsci:S9_Property_Type rdfs:subClassOf crm:E55_Type .   # official
+crmsci:S10_Material_Substantial rdfs:subClassOf crm:E70_Thing .   # official
+crmsci:S11_Amount_of_Matter rdfs:subClassOf crm:E70_Thing .   # derived (via S10)
+crmsci:S12_Amount_of_Fluid rdfs:subClassOf crm:E70_Thing .   # derived (via S11, S14)
+crmsci:S13_Sample rdfs:subClassOf crm:E70_Thing .   # derived (via S11)
+crmsci:S14_Fluid_Body rdfs:subClassOf crm:E70_Thing .   # derived (via S10)
+crmsci:S15_Observable_Entity rdfs:subClassOf crm:E1_CRM_Entity .   # official
+crmsci:S17_Physical_Genesis rdfs:subClassOf crm:E63_Beginning_of_Existence .   # official
+crmsci:S18_Alteration rdfs:subClassOf crm:E5_Event .   # official
+crmsci:S19_Encounter_Event rdfs:subClassOf crm:E7_Activity .   # derived (via S27)
+crmsci:S20_Rigid_Physical_Feature rdfs:subClassOf crm:E26_Physical_Feature , crm:E53_Place .   # official
+crmsci:S21_Measurement rdfs:subClassOf crm:E7_Activity .   # derived (via S27)
+crmsci:S22_Segment_of_Matter rdfs:subClassOf crm:E26_Physical_Feature , crm:E53_Place .   # derived (via S20)
+crmsci:S23_Position_Determination rdfs:subClassOf crm:E7_Activity .   # derived (via S27)
+crmsci:S24_Sample_Splitting rdfs:subClassOf crm:E7_Activity .   # derived (via S2)
+crmsci:S25_Relative_Dimension rdfs:subClassOf crm:E54_Dimension .   # official
+crmsci:S26_Angle rdfs:subClassOf crm:E54_Dimension .   # derived (via S25)
+crmsci:S27_Observation rdfs:subClassOf crm:E7_Activity .   # derived (via I1)
+crmsci:S28_Observable_Situation rdfs:subClassOf crm:E89_Propositional_Object .   # derived (via I11)
+crmsci:S29_Observable_Proposition rdfs:subClassOf crm:E89_Propositional_Object .   # derived (via S28, I17)
+
+# --- Proprietes O (CRMsci) et J (CRMinf) : ancres sur les P de la base ---
+crmsci:O8_observed rdfs:subPropertyOf crm:P140_assigned_attribute_to .   # official
+crmsci:O8i_was_observed_by rdfs:subPropertyOf crm:P140i_was_attributed_by .   # official
+crmsci:O9_observed_property_type rdfs:subPropertyOf crm:P177_assigned_property_of_type .   # official
+crmsci:O9i_property_type_was_observed_by rdfs:subPropertyOf crm:P177i_is_type_of_property_assigned .   # official
+crmsci:O16_observed_value rdfs:subPropertyOf crm:P141_assigned .   # official
+crmsci:O16i_value_was_observed_by rdfs:subPropertyOf crm:P141i_was_assigned_by .   # official
+crmsci:O19_encountered_object rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of .   # official
+crmsci:O19i_was_object_encountered_through rdfs:subPropertyOf crm:P12i_was_present_at .   # official
+crmsci:O31_has_validity_time-span rdfs:subPropertyOf crm:P4_has_time-span .   # official
+crmsci:O31i_is_time-span_validity_for rdfs:subPropertyOf crm:P4i_is_time-span_of .   # official
+crminf:J1_used_as_premise rdfs:subPropertyOf crm:P17_was_motivated_by .   # official
+crminf:J1i_was_premise_for rdfs:subPropertyOf crm:P17i_motivated .   # official
+crminf:J2_concluded_that rdfs:subPropertyOf crm:P175_starts_before_or_with_the_start_of .   # official
+crminf:J2_concluded_that rdfs:subPropertyOf crm:P175i_starts_after_or_with_the_start_of .   # official
+crminf:J2_concluded_that rdfs:subPropertyOf crm:P185_ends_before_the_end_of .   # official
+crminf:J2i_was_concluded_by rdfs:subPropertyOf crm:P175_starts_before_or_with_the_start_of .   # official
+crminf:J2i_was_concluded_by rdfs:subPropertyOf crm:P175i_starts_after_or_with_the_start_of .   # official
+crminf:J2i_was_concluded_by rdfs:subPropertyOf crm:P185i_ends_after_the_end_of .   # official
+crminf:J3_applied rdfs:subPropertyOf crm:P16_used_specific_object .   # official
+crminf:J3i_was_applied_by rdfs:subPropertyOf crm:P16i_was_used_for .   # official
+crminf:J7_is_based_on_evidence_from rdfs:subPropertyOf crm:P16_used_specific_object .   # official
+crminf:J7i_is_evidence_for rdfs:subPropertyOf crm:P16i_was_used_for .   # official
+crminf:J18_assumed_provenance rdfs:subPropertyOf crm:P17_was_motivated_by .   # official
+crminf:J18i_was_assumed_by rdfs:subPropertyOf crm:P17i_motivated .   # official
+crminf:J20_is_about_the_provenance_of rdfs:subPropertyOf crm:P129_is_about .   # official
+crminf:J20i_has_provenance_claim rdfs:subPropertyOf crm:P129i_is_subject_of .   # official
+crminf:J22_interpreted_meaning_of rdfs:subPropertyOf crm:P16_used_specific_object .   # official
+crminf:J22i_was_interpreted_by rdfs:subPropertyOf crm:P16i_was_used_for .   # official
+crminf:J26_has_unambiguous_description rdfs:subPropertyOf crm:P129i_is_subject_of .   # official
+crminf:J26i_describes_the_formal_meaning_of rdfs:subPropertyOf crm:P129_is_about .   # official
+crminf:J28_contains_entity_reference rdfs:subPropertyOf crm:P67_refers_to .   # official
+crminf:J28i_is_referred_to_in rdfs:subPropertyOf crm:P67i_is_referred_to_by .   # official
+crminf:J29_contains_property_type rdfs:subPropertyOf crm:P67_refers_to .   # official
+crminf:J29i_is_property_type_in rdfs:subPropertyOf crm:P67i_is_referred_to_by .   # official
+
+# --- CRMgeo (2.0.1) --- SP5, SP8, SP9, SP12 n'existent pas (numerotation sautee, cf. CRMgeo 2.0.1).
+crmgeo:SP1_Phenomenal_Spacetime_Volume rdfs:subClassOf crm:E92_Spacetime_Volume .   # official
+crmgeo:SP2_Phenomenal_Place rdfs:subClassOf crm:E53_Place .   # official
+crmgeo:SP3_Reference_Space rdfs:subClassOf crm:E1_CRM_Entity .   # official
+crmgeo:SP4_Spatial_Coordinate_Reference_System rdfs:subClassOf crm:E29_Design_or_Procedure .   # official
+crmgeo:SP6_Declarative_Place rdfs:subClassOf crm:E53_Place , <http://www.opengis.net/ont/geosparql#Geometry> .   # official (double ancre CRM + GeoSPARQL)
+crmgeo:SP7_Declarative_Spacetime_Volume rdfs:subClassOf crm:E92_Spacetime_Volume , <http://www.opengis.net/ont/geosparql#Geometry> .   # official (double ancre CRM + GeoSPARQL)
+crmgeo:SP10_DeclarativeTime-Span rdfs:subClassOf crm:E52_Time-Span .   # official
+crmgeo:SP11_Temporal_Reference_System rdfs:subClassOf crm:E29_Design_or_Procedure .   # official
+crmgeo:SP13_Phenomenal_Time-Span rdfs:subClassOf crm:E52_Time-Span .   # official
+# Proprietes Q sous-proprietes des P (declares dans CRMgeo 2.0.1) :
+crmgeo:Q2_occupied rdfs:subPropertyOf crm:P196_defines .   # official
+crmgeo:Q2i_is_occupied_by rdfs:subPropertyOf crm:P196i_is_defined_by .   # official
+crmgeo:Q3_has_temporal_projection rdfs:subPropertyOf crm:P160_has_temporal_projection .   # official
+crmgeo:Q3i_is_temporal_projection_of rdfs:subPropertyOf crm:P160i_is_temporal_projection_of .   # official
+crmgeo:Q4_has_spatial_projection rdfs:subPropertyOf crm:P161_has_spatial_projection .   # official
+crmgeo:Q4i_is_spatial_projection_of rdfs:subPropertyOf crm:P161i_is_spatial_projection_of .   # official
+crmgeo:Q10_place_is_defined_by rdfs:subPropertyOf crm:P168_place_is_defined_by .   # official
+crmgeo:Q11_approximates_place rdfs:subPropertyOf crm:P189_approximates .   # official
+crmgeo:Q11i_place_is_approximated_by rdfs:subPropertyOf crm:P189i_is_approximated_by .   # official
+crmgeo:Q14i_time_is_defined_by rdfs:subPropertyOf crm:P170i_time_is_defined_by .   # official
+crmgeo:Q16i_spacetime_volume_is_defined_by rdfs:subPropertyOf crm:P169i_spacetime_volume_is_defined_by .   # official
+
+# --- CRMdig (5.0) --- D4-D6, D15-D28, D31-D34 n'existent pas (numerotation sautee, cf. CRMdig 5.0).
+#     Les ancres internes CRMdig (D2⊑D11, D3⊑D10, D10⊑D7, D11⊑D7, D12⊑D7, D9⊑D1, D14⊑D1, D35⊑D1)
+#     et les sous-propriétés internes (L2⊑L10, L13⊑L10, L14⊑L10, L15⊑L12, L16⊑L12, L20⊑L11,
+#     L21⊑L2, L22⊑L11, L24⊑L11 + inverses) arrivent avec l'import epingle, non re-assertees ici.
+crmdig:D1_Digital_Object rdfs:subClassOf crm:E73_Information_Object .   # official
+crmdig:D2_Digitization_Process rdfs:subClassOf crm:E7_Activity .   # derived (via D11, D7)
+crmdig:D3_Formal_Derivation rdfs:subClassOf crm:E7_Activity .   # derived (via D10, D7)
+crmdig:D7_Digital_Machine_Event rdfs:subClassOf crm:E11_Modification , crm:E65_Creation .   # official (double ancre)
+crmdig:D8_Digital_Device rdfs:subClassOf crm:E22_Human-Made_Object .   # official
+crmdig:D9_Data_Object rdfs:subClassOf crm:E31_Document , crm:E73_Information_Object .   # official (E31) ; E73 derived (via D1)
+crmdig:D10_Software_Execution rdfs:subClassOf crm:E7_Activity .   # derived (via D7)
+crmdig:D11_Digital_Measurement_Event rdfs:subClassOf crm:E7_Activity .   # derived (via D7, E11)
+crmdig:D12_Data_Transfer_Event rdfs:subClassOf crm:E7_Activity .   # derived (via D7)
+crmdig:D13_Digital_Information_Carrier rdfs:subClassOf crm:E22_Human-Made_Object .   # official
+crmdig:D14_Software rdfs:subClassOf crm:E73_Information_Object .   # derived (via D1)
+crmdig:D29_Annotation_Object rdfs:subClassOf crm:E89_Propositional_Object .   # official
+crmdig:D30_Annotation_Event rdfs:subClassOf crm:E65_Creation .   # official
+crmdig:D30_Annotation_Event rdfs:subClassOf crm:E7_Activity .   # derived (via E65)
+crmdig:D35_Area rdfs:subClassOf crm:E73_Information_Object .   # derived (via D1)
+# Proprietes L sous-proprietes des P (declarees dans CRMdig 5.0 ; L54 et L61 n'ont aucune super-propriete) :
+crmdig:L10_had_input rdfs:subPropertyOf crm:P16_used_specific_object .   # official
+crmdig:L10i_was_input_of rdfs:subPropertyOf crm:P16i_was_used_for .   # official
+crmdig:L11_had_output rdfs:subPropertyOf crm:P94_has_created .   # official
+crmdig:L11i_was_output_of rdfs:subPropertyOf crm:P94i_was_created_by .   # official
+crmdig:L12_happened_on_device rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of .   # official
+crmdig:L12i_was_device_for rdfs:subPropertyOf crm:P12i_was_present_at .   # official
+crmdig:L18_has_modified rdfs:subPropertyOf crm:P31_has_modified .   # official
+crmdig:L18i_was_modified_by rdfs:subPropertyOf crm:P31i_was_modified_by .   # official
+crmdig:L19_stores rdfs:subPropertyOf crm:P128_carries .   # official
+crmdig:L19i_is_stored_on rdfs:subPropertyOf crm:P128i_is_carried_by .   # official
+crmdig:L23_used_software_or_firmware rdfs:subPropertyOf crm:P16_used_specific_object .   # official
+crmdig:L23i_was_software_or_firmware_used_by rdfs:subPropertyOf crm:P16i_was_used_for .   # official
+crmdig:L43_annotates rdfs:subPropertyOf crm:P129_is_about .   # official
+crmdig:L43i_is_annotated_by rdfs:subPropertyOf crm:P129i_is_subject_of .   # official
+crmdig:L48_created_annotation rdfs:subPropertyOf crm:P94_has_created .   # official
+crmdig:L48i_was_annotation_created_by rdfs:subPropertyOf crm:P94i_was_created_by .   # official
+crmdig:L49_is_primary_area_of rdfs:subPropertyOf crm:P106_is_composed_of .   # official
+crmdig:L49i_has_primary_area rdfs:subPropertyOf crm:P106i_forms_part_of .   # official
+crmdig:L50_is_propagated_area rdfs:subPropertyOf crm:P106_is_composed_of .   # official
+crmdig:L50i_has_propagated_area rdfs:subPropertyOf crm:P106i_forms_part_of .   # official
+
+# ---------------------------------------------------------------------------
+# B. Liens inter-extensions (CRMsci -> CRMinf ; CRMdig -> CRMsci)
+#    declares dans CRMsci 3.2, CRMinf 1.2.1 et CRMdig 5.0
+# ---------------------------------------------------------------------------
+# --- CRMsci -> CRMinf ---
+crmsci:S5_Inference_Making rdfs:subClassOf crminf:I1_Argumentation .   # official
+crmsci:S27_Observation rdfs:subClassOf crminf:I1_Argumentation .   # official
+crmsci:S28_Observable_Situation rdfs:subClassOf crminf:I11_Situation .   # official
+crmsci:S29_Observable_Proposition rdfs:subClassOf crminf:I17_One-Proposition_Set .   # official
+# --- CRMdig -> CRMsci ---
+crmdig:D11_Digital_Measurement_Event rdfs:subClassOf crmsci:S21_Measurement .   # official
+crmdig:L1_digitized rdfs:subPropertyOf crmsci:O24_measured .   # official
+crmdig:L1i_was_digitized_by rdfs:subPropertyOf crmsci:O24i_was_measured_by .   # official
+# --- CRMsci -> CRMinf (proprietes) ---
+crmsci:O37_expressed_the_observed_as_observable_proposition rdfs:subPropertyOf crminf:J33_assigned_propositions .   # official
+crmsci:O37i_was_observable_proposition_characterized_by rdfs:subPropertyOf crminf:J33i_is_assigned_by .   # official
+crmsci:O38_has_domain rdfs:subPropertyOf crminf:J30_has_domain .   # official
+crmsci:O38i_is_domain_of rdfs:subPropertyOf crminf:J30i_is_domain_of .   # official
+crmsci:O40_refers_to_observable_entity rdfs:subPropertyOf crminf:J28_contains_entity_reference .   # official
+crmsci:O40i_is_referred_to_in rdfs:subPropertyOf crminf:J28i_is_referred_to_in .   # official
+
+# ---------------------------------------------------------------------------
+# C. Generalisations BASE -> EXTENSION (sens inverse, officiel en CRMsci 3.2 / CRMinf 1.2.1 / CRMgeo 2.0.1)
+#    Classes ET proprietes (P -> O de CRMsci 3.2).
+#    Ex. : tout E5 Event est un S15 Observable Entity ; tout E13 est un I1 Argumentation.
+#    CRMgeo ajoute des generalisations vers GeoSPARQL (E4/E18 -> Feature) et WGS84 (Point -> SP6).
+#    CRMdig 5.0 ne declare AUCUNE generalisation inverse (aucun bloc rdf:Description dans son RDFS,
+#    aucun externalModelsStatements dans son XML de declarations) : rien a asserter ici pour CRMdig.
+# ---------------------------------------------------------------------------
+crm:E13_Attribute_Assignment rdfs:subClassOf crminf:I1_Argumentation .
+[] a owl:Axiom ; owl:annotatedSource crm:E13_Attribute_Assignment ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crminf:I1_Argumentation ; bridge:alignmentStatus "official-reverse" .
+crm:E5_Event rdfs:subClassOf crmsci:S15_Observable_Entity .
+[] a owl:Axiom ; owl:annotatedSource crm:E5_Event ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S15_Observable_Entity ; bridge:alignmentStatus "official-reverse" .
+crm:E18_Physical_Thing rdfs:subClassOf crmsci:S10_Material_Substantial .
+[] a owl:Axiom ; owl:annotatedSource crm:E18_Physical_Thing ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S10_Material_Substantial ; bridge:alignmentStatus "official-reverse" .
+crm:E16_Measurement rdfs:subClassOf crmsci:S4_Single_Observation .
+[] a owl:Axiom ; owl:annotatedSource crm:E16_Measurement ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S4_Single_Observation ; bridge:alignmentStatus "official-reverse" .
+crm:E16_Measurement rdfs:subClassOf crmsci:S21_Measurement .
+[] a owl:Axiom ; owl:annotatedSource crm:E16_Measurement ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S21_Measurement ; bridge:alignmentStatus "official-reverse" .
+crm:E12_Production rdfs:subClassOf crmsci:S17_Physical_Genesis .
+[] a owl:Axiom ; owl:annotatedSource crm:E12_Production ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S17_Physical_Genesis ; bridge:alignmentStatus "official-reverse" .
+crm:E11_Modification rdfs:subClassOf crmsci:S18_Alteration .
+[] a owl:Axiom ; owl:annotatedSource crm:E11_Modification ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S18_Alteration ; bridge:alignmentStatus "official-reverse" .
+crm:E80_Part_Removal rdfs:subClassOf crmsci:S1_Matter_Removal .
+[] a owl:Axiom ; owl:annotatedSource crm:E80_Part_Removal ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S1_Matter_Removal ; bridge:alignmentStatus "official-reverse" .
+crm:E27_Site rdfs:subClassOf crmsci:S20_Rigid_Physical_Feature .
+[] a owl:Axiom ; owl:annotatedSource crm:E27_Site ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmsci:S20_Rigid_Physical_Feature ; bridge:alignmentStatus "official-reverse" .
+crm:E4_Period rdfs:subClassOf crmgeo:SP1_Phenomenal_Spacetime_Volume .
+[] a owl:Axiom ; owl:annotatedSource crm:E4_Period ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmgeo:SP1_Phenomenal_Spacetime_Volume ; bridge:alignmentStatus "official-reverse" .
+crm:E4_Period rdfs:subClassOf <http://www.opengis.net/ont/geosparql#Feature> .
+[] a owl:Axiom ; owl:annotatedSource crm:E4_Period ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget <http://www.opengis.net/ont/geosparql#Feature> ; bridge:alignmentStatus "official-reverse" .
+crm:E18_Physical_Thing rdfs:subClassOf <http://www.opengis.net/ont/geosparql#Feature> .
+[] a owl:Axiom ; owl:annotatedSource crm:E18_Physical_Thing ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget <http://www.opengis.net/ont/geosparql#Feature> ; bridge:alignmentStatus "official-reverse" .
+<http://www.w3.org/2003/01/geo/wgs84_pos#Point> rdfs:subClassOf crmgeo:SP6_Declarative_Place .
+[] a owl:Axiom ; owl:annotatedSource <http://www.w3.org/2003/01/geo/wgs84_pos#Point> ; owl:annotatedProperty rdfs:subClassOf ; owl:annotatedTarget crmgeo:SP6_Declarative_Place ; bridge:alignmentStatus "official-reverse" .
+
+# --- Generalisations inverses de PROPRIETES (CRM base -> CRMsci), officielles en CRMsci 3.2 ---
+crm:P31_has_modified rdfs:subPropertyOf crmsci:O18_altered .
+[] a owl:Axiom ; owl:annotatedSource crm:P31_has_modified ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O18_altered ; bridge:alignmentStatus "official-reverse" .
+crm:P31i_was_modified_by rdfs:subPropertyOf crmsci:O18i_was_altered_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P31i_was_modified_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O18i_was_altered_by ; bridge:alignmentStatus "official-reverse" .
+crm:P39_measured rdfs:subPropertyOf crmsci:O24_measured .
+[] a owl:Axiom ; owl:annotatedSource crm:P39_measured ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O24_measured ; bridge:alignmentStatus "official-reverse" .
+crm:P39_measured rdfs:subPropertyOf crmsci:O8_observed .
+[] a owl:Axiom ; owl:annotatedSource crm:P39_measured ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O8_observed ; bridge:alignmentStatus "official-reverse" .
+crm:P39i_was_measured_by rdfs:subPropertyOf crmsci:O24i_was_measured_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P39i_was_measured_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O24i_was_measured_by ; bridge:alignmentStatus "official-reverse" .
+crm:P39i_was_measured_by rdfs:subPropertyOf crmsci:O8i_was_observed_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P39i_was_measured_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O8i_was_observed_by ; bridge:alignmentStatus "official-reverse" .
+crm:P40_observed_dimension rdfs:subPropertyOf crmsci:O16_observed_value .
+[] a owl:Axiom ; owl:annotatedSource crm:P40_observed_dimension ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O16_observed_value ; bridge:alignmentStatus "official-reverse" .
+crm:P40_observed_dimension rdfs:subPropertyOf crmsci:O39_observed_dimension .
+[] a owl:Axiom ; owl:annotatedSource crm:P40_observed_dimension ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O39_observed_dimension ; bridge:alignmentStatus "official-reverse" .
+crm:P40i_was_observed_in rdfs:subPropertyOf crmsci:O16i_value_was_observed_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P40i_was_observed_in ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O16i_value_was_observed_by ; bridge:alignmentStatus "official-reverse" .
+crm:P40i_was_observed_in rdfs:subPropertyOf crmsci:O39i_was_observed_in .
+[] a owl:Axiom ; owl:annotatedSource crm:P40i_was_observed_in ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O39i_was_observed_in ; bridge:alignmentStatus "official-reverse" .
+crm:P46_is_composed_of rdfs:subPropertyOf crmsci:O25_contains .
+[] a owl:Axiom ; owl:annotatedSource crm:P46_is_composed_of ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O25_contains ; bridge:alignmentStatus "official-reverse" .
+crm:P46i_forms_part_of rdfs:subPropertyOf crmsci:O25i_is_contained_in .
+[] a owl:Axiom ; owl:annotatedSource crm:P46i_forms_part_of ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O25i_is_contained_in ; bridge:alignmentStatus "official-reverse" .
+crm:P108_has_produced rdfs:subPropertyOf crmsci:O17_generated .
+[] a owl:Axiom ; owl:annotatedSource crm:P108_has_produced ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O17_generated ; bridge:alignmentStatus "official-reverse" .
+crm:P108i_was_produced_by rdfs:subPropertyOf crmsci:O17i_was_generated_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P108i_was_produced_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O17i_was_generated_by ; bridge:alignmentStatus "official-reverse" .
+crm:P112_diminished rdfs:subPropertyOf crmsci:O1_diminished .
+[] a owl:Axiom ; owl:annotatedSource crm:P112_diminished ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O1_diminished ; bridge:alignmentStatus "official-reverse" .
+crm:P112i_was_diminished_by rdfs:subPropertyOf crmsci:O1i_was_diminished_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P112i_was_diminished_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O1i_was_diminished_by ; bridge:alignmentStatus "official-reverse" .
+crm:P156_occupies rdfs:subPropertyOf crmsci:O15_occupied .
+[] a owl:Axiom ; owl:annotatedSource crm:P156_occupies ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O15_occupied ; bridge:alignmentStatus "official-reverse" .
+crm:P156i_is_occupied_by rdfs:subPropertyOf crmsci:O15i_was_occupied_by .
+[] a owl:Axiom ; owl:annotatedSource crm:P156i_is_occupied_by ; owl:annotatedProperty rdfs:subPropertyOf ; owl:annotatedTarget crmsci:O15i_was_occupied_by ; bridge:alignmentStatus "official-reverse" .
+
+# ---------------------------------------------------------------------------
+# D. Equivalence S5 ≡ I5 : NON assertee (retrait P3).
+# ---------------------------------------------------------------------------
+# S5 : la note d'editeur de CRMsci 3.2 dit 'same as I5 Inference Making',
+# alors que la formule FOL de la spec ecrit S5 <=> I1 (incoherence interne a la source).
+# En l'etat officiel : S5 ⊑ I1 et I5 ⊑ I1, rien de plus (aucun equivalentClass
+# dans les RDFS officiels). L'equivalence est donc retiree : le pont reste 100 %
+# officiel. Si le SIG CIDOC tranche un jour, l'axiome arrivera via la mise a jour
+# de l'import epingle.
+# crmsci:S5_Inference_Making owl:equivalentClass crminf:I5_Inference_Making .
+# [] a owl:Axiom ; owl:annotatedSource crmsci:S5_Inference_Making ; owl:annotatedProperty owl:equivalentClass ; owl:annotatedTarget crminf:I5_Inference_Making ; bridge:alignmentStatus "proposed" .
+
+# ---------------------------------------------------------------------------
+# E. Pistes d'equivalence NON assertees (a titre d'aide a la reflexion)
+# ---------------------------------------------------------------------------
+# E16 Measurement  rdfs:subClassOf S21 Measurement et S4 : specialisation, pas equivalence.
+# E18 Physical Thing rdfs:subClassOf S10 Material Substantial : S10 inclut aussi les corps fluides (S14).
+# E5 Event rdfs:subClassOf S15 Observable Entity : S15 est plus large (inclut des phenomenes non-E5).
+# S4 Single Observation ~ E13 Attribute Assignment avec une seule proposition (cf. I17, J33).

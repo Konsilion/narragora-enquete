@@ -1,0 +1,78 @@
+# Le corpus RAG du dépôt
+
+Ce dossier contient l'instance LightRAG du dépôt (celle de la Documentation dans le dépôt officiel, celle de l'enquête dans chaque dépôt d'enquête). Le dossier porte le nom court `RAG`, plus parlant pour l'équipe, le moteur derrière reste LightRAG. Le corpus mutualisé voyage avec le dépôt. Le KV, le graphe d'entités et le statut des documents vivent dans `data/`, en fichiers JSON versionnés. Les vecteurs ne voyagent pas, ils vivent dans le Qdrant du poste, un conteneur de la stack Docker. C'est la **mutualisation**. Un document importé par un membre, une fois committé et poussé, arrive chez tous avec son graphe et ses chunks, sans que personne repaye l'extraction LLM. Chaque membre reconstruit ses vecteurs localement, un acte quasi gratuit avec `mistral-embed`.
+
+## Contenu
+
+| Chemin | Rôle |
+|---|---|
+| `data/` | Le corpus mutualisé. Le KV, le graphe d'entités et le statut des documents, en fichiers JSON versionnés dans le dépôt. Jamais les vecteurs, ils vivent dans le Qdrant du poste |
+| `env/.env.lightrag` | Les variables officielles de l'instance de ce dépôt (backends de stockage, URL de Qdrant, chunking, modèle et dimensions d'embedding). Versionnées, sans aucun secret |
+| `.env.example` | Le gabarit des variables privées du poste, à copier en `.env` (jamais versionné). Porte les hôtes et clés du LLM et de l'embedding, la valeur `WORKSPACE` de l'instance |
+| `.gitignore` local | Exclut le `.env` privé du versionnage |
+
+## Les deux couches de variables
+
+**Les variables officielles** (`env/.env.lightrag`) définissent l'identité du corpus, les réglages qui ne doivent JAMAIS diverger d'un poste à l'autre. Les backends de stockage, le modèle et les dimensions d'embedding, la taille et le recouvrement des chunks y sont épinglés. Chaque nom y est le nom officiel lu par le serveur, un nom erroné serait ignoré sans erreur au boot. Le choix de backend est figé à la création de l'instance, LightRAG n'offre aucune migration officielle d'un backend à l'autre. Faire diverger un de ces réglages invalide le corpus versionné dans `data/` ou les vecteurs reconstruits depuis lui. `QDRANT_URL` y pointe sur le conteneur Qdrant de la stack, `http://qdrant:6333`, l'adresse vue du conteneur LightRAG sur le réseau du compose. L'URL vécue depuis le poste, pour un outil lancé hors conteneur, se règle dans le `.env` privé.
+
+**Les variables privées** (le `.env` local, copié depuis `.env.example`, droits restrictifs) restent sur le poste de chaque membre, clés API LLM et embedding, clé `LIGHTRAG_API_KEY` de l'instance, comptes de la webui, secret de jeton, et la variable `WORKSPACE`. Rien de sensible ne quitte le poste. La clé API `LIGHTRAG_API_KEY` est propre à chaque poste, elle n'authentifie que la requête locale. Le Qdrant local n'exige pas de clé, une éventuelle `QDRANT_API_KEY` vivrait dans cette couche, elle aussi.
+
+La variable `WORKSPACE` isole cette instance dans le Qdrant du poste. Le conteneur de la stack héberge les vecteurs de toutes les instances du poste, il n'écrit rien dans `data/`, chaque instance y occupe son propre espace de travail. La valeur est propre au dépôt, une par instance, `documentation` pour celui-ci, `enquête-<nom>` dans un dépôt d'enquête. La variable vit dans le `.env` privé et jamais dans `env/.env.lightrag`, parce qu'elle ne régit que les vecteurs, locaux et jamais mutualisés. La régler sur le poste ne touche pas au corpus partagé.
+
+## Gestuel de mutualisation
+
+La discipline est celle du protocole Git du dépôt, application après application, le LLM appelé par les services du poste. La synchronisation avec le dossier Zotero « Corpus LightRAG » reste un acte à la demande.
+
+**Pousser un travail sur le corpus**
+
+```bash
+git pull --rebase          # 1. récupérer l'état du dépôt AVANT tout
+docker compose -f ~/.narragora/docker-compose.yml stop lightrag   # 2. si le pull amène du corpus, arrêter le conteneur LightRAG
+                           #    puis reconstruire les vecteurs (ci-dessous) et relancer
+<import des documents>     # 3. importer dans l'instance locale
+git add RAG/           # 4. committer l'état du corpus
+git commit -m "lightrag : <description du lot importé>"
+git push
+```
+
+Dans le dépôt officiel, le service LightRAG de ce gestuel est le service `lightrag` de la stack racine. Dans un dépôt d'enquête, c'est le bloc profilé de l'enquête, les commandes portent alors `--profile <nom-enquete>` et visent ce bloc (`docker compose -f ~/.narragora/docker-compose.yml --profile <nom-enquete> stop`).
+
+**Rattraper le corpus d'un autre membre**
+
+```bash
+git pull --rebase          # récupère l'état du corpus (KV, graphe, statut des documents)
+docker compose -f ~/.narragora/docker-compose.yml stop lightrag   # arrêter le conteneur LightRAG, l'outil de reconstruction l'exige
+```
+
+Les fichiers de `data/` arrivent par le pull, les vecteurs ne voyagent pas, ils se reconstruisent sur le poste. On arrête d'abord le conteneur LightRAG, l'outil officiel `lightrag-rebuild-vdb` exige son arrêt, tout écrivain concurrent corrompt ou perd des mises à jour. L'outil vit dans l'image LightRAG, il se lance en conteneur jetable, un `docker exec` est impossible sur un conteneur arrêté et l'outil n'est pas installé sur le poste :
+
+```bash
+docker run -it --rm \
+  --network narragora_commun \
+  --env-file RAG/env/.env.lightrag \
+  --env-file RAG/.env \
+  -v "$(pwd)/RAG/data:/app/data" \
+  -w /app \
+  ghcr.io/hkuds/lightrag:v1.5.8 \
+  lightrag-rebuild-vdb
+```
+
+Il demande d'abord « Has the LightRAG Server been shut down? », on répond `yes`, puis dans son menu on choisit `[4] Rebuild ALL vector storages`. L'outil relit les mêmes variables que le serveur, il reconstruit les trois index vectoriels (`entities_vdb`, `relationships_vdb`, `chunks_vdb`) depuis le graphe et les chunks, les sources autoritaires. Le re-embedding est local et quasi gratuit, il n'appelle que `mistral-embed`, l'extraction LLM ne se repaye jamais. Il rejoint le Qdrant du poste par le réseau `narragora_commun`, son `.env` privée porte `QDRANT_URL=http://127.0.0.1:6333` (l'URL du poste, un conteneur jetable sur le réseau du Qdrant résout le nom `qdrant`), une correction éventuelle se fait en ligne de commande par `-e QDRANT_URL=...` si les deux `--env-file` se contredisent. Le conteneur jetable monte `data/` en lecture-écriture, l'outil peut écrire dans le KV si sa vérification de cohérence le réclame.
+
+```bash
+docker compose -f ~/.narragora/docker-compose.yml start lightrag   # relancer le serveur
+```
+
+En cas de conflit d'ingestion (deux membres ont importé en parallèle), le merge de l'index ne se fait pas proprement, c'est permis. La résolution est simple, l'état qui n'a pas été retenu au merge se réimporte depuis ses sources, le cache LLM du poste fait que la réingestion chez les autres est quasi gratuite. La reconstruction des vecteurs suit le merge, comme après un rattrapage.
+
+## Le choix du modèle LLM, un piège connu
+
+L'extraction qui construit le graphe appelle le LLM en réponse texte simple. Un modèle qui répond en blocs `thinking` puis `text` (les glm-5.x servis via l'API Mistral, entre autres) fait planter l'extraction à la v1.5.8 de LightRAG, le correctif n'est pas publié upstream. Chaque membre règle son `LLM_MODEL` dans le `.env` privé, la valeur sûre est un modèle à réponse texte simple (`mistral-large-latest`, `mistral-small-latest`).
+
+## Vérifier l'instance du dépôt
+
+```bash
+curl -s http://127.0.0.1:9621/health
+```
+
+Le port de l'instance de ce dépôt est `9621`. Dans un dépôt d'enquête, le bloc service profilé ajouté au compose racine porte son port propre (voir la documentation du dépôt officiel sur la [page Docker compose – Enquêteur](https://narragora.local/ressources/services-locaux/docker-compose/enqueteur.md)).
