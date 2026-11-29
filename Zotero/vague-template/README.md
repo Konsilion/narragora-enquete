@@ -2,6 +2,10 @@
 
 Ce dossier est le gabarit du dossier Zotero d'une vague. À l'ouverture d'une vague, le profil Enquête crée le dossier « vague N » sous la racine « en cours » de la bibliothèque de groupe et en recopie la structure ci-dessous, les collections et notes modèles comprises. Les placeholders en italique se remplacent au fil de la vague. Les fichiers décrits ici sont des modèles de notes Zotero, pas des fichiers du dépôt : le dossier sert de référence, la copie vit dans Zotero.
 
+## Un gabarit, aucune donnée
+
+Ce dossier est un **gabarit** : il ne porte aucune information d'état de la bibliothèque (racines « en cours » et « terminées », notes des racines) ni aucun corpus, ces informations vivent dans la bibliothèque Zotero de l'enquête. Il porte la structure recopiable seule.
+
 ## La structure recopiée
 
 ```
