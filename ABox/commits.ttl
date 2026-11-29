@@ -42,7 +42,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (2), synchronisés depuis git log
+# Commits (3), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -65,4 +65,15 @@ nar:commite6ce1d0c5e79 a git:Commit ;
 nar:ts-commite6ce1d0c5e79 a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-11-29T01:54:24+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-11-29T01:54:24+01:00"^^xsd:dateTime .
+
+nar:commit79a7f16e738c a git:Commit ;
+    rdfs:label "ABox d'introspection, rattrapage après commit"@fr ;
+    git:hash "79a7f16e738c8e757c52e48b2f1ef4b1ceda7666"^^xsd:string ;
+    crm:P3_has_note "ABox d'introspection, rattrapage après commit"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit79a7f16e738c ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit79a7f16e738c a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T01:54:27+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T01:54:27+01:00"^^xsd:dateTime .
 
