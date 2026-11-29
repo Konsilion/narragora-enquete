@@ -42,7 +42,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (3), synchronisés depuis git log
+# Commits (5), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -76,4 +76,26 @@ nar:commit79a7f16e738c a git:Commit ;
 nar:ts-commit79a7f16e738c a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-11-29T01:54:27+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-11-29T01:54:27+01:00"^^xsd:dateTime .
+
+nar:commit1f5f7ca68322 a git:Commit ;
+    rdfs:label "ABox des commits régénérée"@fr ;
+    git:hash "1f5f7ca68322b6f2bbb28c4f3a5218c052e37ab3"^^xsd:string ;
+    crm:P3_has_note "ABox des commits régénérée"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit1f5f7ca68322 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit1f5f7ca68322 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T01:54:31+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T01:54:31+01:00"^^xsd:dateTime .
+
+nar:commit29302a1a3a82 a git:Commit ;
+    rdfs:label "README, porte d'entrée à approprier par les enquêteurs"@fr ;
+    git:hash "29302a1a3a8219d6663e65bf0ecdc9396db646fb"^^xsd:string ;
+    crm:P3_has_note "README, porte d'entrée à approprier par les enquêteurs"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit29302a1a3a82 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit29302a1a3a82 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T01:59:04+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T01:59:04+01:00"^^xsd:dateTime .
 
