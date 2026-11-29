@@ -1,6 +1,6 @@
 # Enquête Narragora
 
-> **Ce README est à vous.** Créé depuis le template officiel des enquêtes, il est la porte d'entrée du dépôt de votre enquête. Remplacez son contenu par la présentation de votre enquête (sujet, périmètre, équipe, questions de départ). Seuls les dossiers `TBox/`, `ABox/` et `RAG/` sont propres au dispositif, le reste du dépôt vous appartient.
+> **Ce README est la fiche de présentation de l'enquête.** Créé depuis le template officiel des enquêtes, il porte uniquement les trois axes de l'enquête : territoire, temporalité, thématique. Le profil Enquête les y consigne au cadrage, l'enquêteur les valide. Les vagues ne s'y consignent pas, elles se lisent dans leurs traces : commits, corpus, narrations, `individus.ttl`, `commits.ttl`. Seuls les dossiers `TBox/`, `ABox/` et `RAG/` sont propres au dispositif, le reste du dépôt vous appartient.
 
 Ce dépôt est le dépôt Git d'une enquête Narragora. Il est cloné dans `~/.narragora/enquetes/<nom-enquete>/` à l'ouverture de l'enquête (voir [Ouvrir une enquête](https://konsilion.github.io/Narragora/ressources/hermes-agent/profils-enquete/ouvrir-enquete/)).
 
