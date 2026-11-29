@@ -1,26 +1,27 @@
-# Enquête Narragora
+# <Nom de l'enquête>
 
-> **Ce README est la fiche de présentation de l'enquête.** Créé depuis le template officiel des enquêtes, il porte uniquement les trois axes de l'enquête : territoire, temporalité, thématique. Le profil Enquête les y consigne au cadrage, l'enquêteur les valide. Les vagues ne s'y consignent pas, elles se lisent dans leurs traces : commits, corpus, narrations, `individus.ttl`, `commits.ttl`. Seuls les dossiers `TBox/`, `ABox/` et `RAG/` sont propres au dispositif, le reste du dépôt vous appartient.
+Une enquête Narragora. Ce `README.md` est la **fiche de présentation de l'enquête** : elle porte le projet seul — son cadre, sa question de départ, son corpus initial, ses trois axes en sections à part entière. Le profil Enquête la remplit au cadrage, l'enquêteur la valide. Les vagues ne s'y consignent pas, elles se lisent dans leurs traces : commits, corpus, narrations, `individus.ttl`, `commits.ttl`.
 
-Ce dépôt est le dépôt Git d'une enquête Narragora. Il est cloné dans `~/.narragora/enquetes/<nom-enquete>/` à l'ouverture de l'enquête (voir [Ouvrir une enquête](https://konsilion.github.io/Narragora/ressources/hermes-agent/profils-enquete/ouvrir-enquete/)).
+## Le cadre de l'enquête
 
-Il est conduit par le profil Enquête de Hermes Agent, dont le dossier de travail est la racine de ce dépôt. La documentation complète du dispositif vit dans le dépôt officiel de Narragora, elle ne voyage pas dans les dépôts d'enquête.
+*Un paragraphe sur le projet : dans quel cadre il s'inscrit, qui le conduit, sur quelle période, avec quel financement.*
 
-## Contenu du dépôt
+## La question de départ
 
-| Chemin | Rôle |
-|---|---|
-| `TBox/`, `ABox/` | Le paquet ontologique de l'enquête (le pont et ses imports, le thésaurus, les ABox `commits.ttl` et `individus.ttl`) |
-| `RAG/` | L'instance LightRAG de l'enquête, corpus mutualisé entre les membres (voir son [README](RAG/README.md)) |
+*La question qui ouvre l'enquête, puis le premier corpus qui l'amorce.*
 
-## Le paquet ontologique
+## L'axe temporel
 
-Le paquet vit à la racine du dépôt, en deux dossiers. Chaque enquête repart de la même TBox que le dépôt officiel, le pont `TBox/narragora-ontologie.ttl` et ses imports épinglés dans `TBox/Imports/`.
+*La période couverte par l'enquête, de sa borne de départ à sa borne d'arrivée, avec ses éventuelles ouvertures prospectives.*
 
-- `ABox/commits.ttl` : l'ABox d'introspection du dépôt. Le script `git2commits.py` (outils du profil Enquête) la régénère depuis `git log`.
-- `ABox/individus.ttl` : le vocabulaire et les individus des vagues d'enquête. Toute saisie y est additive, une vague ne retire rien.
-- `ABox/Thesaurus/thesaurus-narragora.ttl` : le thésaurus de Narragora, fichier de données. Il se charge à côté du pont dans Protégé, jamais importé par lui.
+## L'axe géographique
 
-## Le corpus RAG
+*Le territoire enquêté, ses limites administratives ou fonctionnelles, et le nom officiel du périmètre.*
 
-Le dossier `RAG/` porte l'instance LightRAG de l'enquête. Le corpus mutualisé voyage avec le dépôt, les vecteurs vivent dans le Qdrant du poste. Le gestuel complet vit dans le [README du dossier](RAG/README.md).
+## L'axe thématique
+
+*Les enjeux que l'enquête traite, dans leur généralité.*
+
+## Les limites du projet
+
+Les résultats de l'enquête peuvent sortir de ces trois axes, les graines jamais. Chaque vague vérifie ses graines contre eux avant de démarrer.
