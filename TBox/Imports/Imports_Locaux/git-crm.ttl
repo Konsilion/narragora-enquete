@@ -5,7 +5,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-<https://konsilion.github.io/Narragora/git>
+<https://konsilion.github.io/Narragora/TBox/Imports/Imports_Locaux/git-crm.ttl>
     a owl:Ontology ;
     rdfs:label "Vocabulaire Git (module Narragora)"@fr ;
     rdfs:comment "Module maison du dispositif Narragora. Le protocole d'enquête Git devient la grammaire du dispositif : le dépôt officiel de Narragora est le point de convergence, une saisie est un commit, une vague est une branche, un territoire-thématique est un fork. Son ABox est commits.ttl, synchronisé par script avec git log. Un enquêté peut aussi mentionner un dépôt Git interne ou externe comme élément d'une controverse ; le dépôt est alors un individu crmdig:D1_Digital_Object dans individus.ttl, aucune classe git nécessaire. Les vagues sont additives : une branche peut toujours être ramenée sur la branche n-1 tant qu'elle ne modifie pas la TBox (narragora-ontologie.ttl) et ne retire rien d'individus.ttl (le merge est union de graphes). Une branche qui brise la règle devient un fork, enquête assumée comme non fusionnable. Un même individu typé différemment par deux vagues n'est pas une contradiction (le CRM ne déclare aucune disjointness) : la tension est enregistrée comme assertion (nar:Proposition ou E13). Aligné uniquement sur CIDOC CRM base 7.1.3 (import épinglé) et CRMdig 5.0. Toutes les flèches employées sont des propriétés CRM officielles, aucune propriété maison. Ce vocabulaire n'est pas une extension officielle du CIDOC CRM, c'est un module local du dispositif, logé dans le repo unique à côté du pont narragora-ontologie.ttl."@fr ;
