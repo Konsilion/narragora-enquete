@@ -42,7 +42,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (5), synchronisés depuis git log
+# Commits (7), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -98,4 +98,26 @@ nar:commit29302a1a3a82 a git:Commit ;
 nar:ts-commit29302a1a3a82 a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-11-29T01:59:04+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-11-29T01:59:04+01:00"^^xsd:dateTime .
+
+nar:commitfe85af4bc6b4 a git:Commit ;
+    rdfs:label "ABox des commits régénérée"@fr ;
+    git:hash "fe85af4bc6b45fb254e502916bf528a673ddb86d"^^xsd:string ;
+    crm:P3_has_note "ABox des commits régénérée"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commitfe85af4bc6b4 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitfe85af4bc6b4 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T01:59:04+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T01:59:04+01:00"^^xsd:dateTime .
+
+nar:commit8a554a4594e6 a git:Commit ;
+    rdfs:label "IRI d'ontologie alignées sur l'adresse publique des fichiers"@fr ;
+    git:hash "8a554a4594e61f7767684afa889b44a5b91c9552"^^xsd:string ;
+    crm:P3_has_note "IRI d'ontologie alignées sur l'adresse publique des fichiers"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit8a554a4594e6 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit8a554a4594e6 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T02:08:21+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T02:08:21+01:00"^^xsd:dateTime .
 
