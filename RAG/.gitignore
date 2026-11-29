@@ -1,2 +1,6 @@
 # Le .env privé du poste ne quitte jamais le poste
 .env
+
+# Le contenu de data/ est produit par LightRAG, seul .gitkeep se versionne
+data/*
+!data/.gitkeep
