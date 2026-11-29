@@ -32,7 +32,16 @@ docker compose -f ~/.narragora/docker-compose.yml stop lightrag   # 2. si le pul
 <import des documents>     # 3. importer dans l'instance locale
 git add RAG/           # 4. committer l'état du corpus
 git commit -m "lightrag : <description du lot importé>"
-git push
+git push                 # 5. pousser authentifié (voir ci-dessous)
+```
+
+Le push s'authentifie par le jeton du poste (`~/.github-token`), jamais de jeton dans la ligne de commande. Le dépôt officiel est public en lecture, seul le push l'exige ; un dépôt d'enquête est privé, tirer et pousser l'exigent tous deux. Passer par un askpass temporaire :
+
+```bash
+printf '#!/bin/sh\ncase "$1" in\n  *Username*) echo "token" ;;\n  *Password*) cat "$HOME/.github-token" ;;\nesac\n' > "${TMPDIR:-/tmp}/gh_askpass.sh"
+chmod 700 "${TMPDIR:-/tmp}/gh_askpass.sh"
+GIT_ASKPASS="${TMPDIR:-/tmp}/gh_askpass.sh" GIT_TERMINAL_PROMPT=0 git push
+rm -f "${TMPDIR:-/tmp}/gh_askpass.sh"
 ```
 
 Dans le dépôt officiel, le service LightRAG de ce gestuel est le service `lightrag` de la stack racine. Dans un dépôt d'enquête, c'est le bloc profilé de l'enquête, les commandes portent alors `--profile <nom-enquete>` et visent ce bloc (`docker compose -f ~/.narragora/docker-compose.yml --profile <nom-enquete> stop`).
