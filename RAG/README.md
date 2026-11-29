@@ -21,7 +21,7 @@ La variable `WORKSPACE` isole cette instance dans le Qdrant du poste. Le contene
 
 ## Gestuel de mutualisation
 
-La discipline est celle du protocole Git du dépôt, application après application, le LLM appelé par les services du poste. La synchronisation avec le dossier Zotero « Corpus LightRAG » reste un acte à la demande.
+La discipline est celle du protocole Git du dépôt, application après application, le LLM appelé par les services du poste. La synchronisation avec le dossier Zotero « RAG » reste un acte à la demande.
 
 **Pousser un travail sur le corpus**
 
