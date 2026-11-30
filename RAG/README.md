@@ -52,8 +52,9 @@ La discipline est celle du protocole Git du dépôt, application après applicat
 git pull --rebase          # 1. récupérer l'état du dépôt AVANT tout
 docker compose -f ~/.narragora/docker-compose.yml stop lightrag   # 2. si le pull amène du corpus, arrêter le conteneur LightRAG
                            #    puis reconstruire les vecteurs (ci-dessous) et relancer
-<import des documents>     # 3. importer dans l'instance locale
-git add RAG/           # 4. committer l'état du corpus
+<sync du miroir>         # 3. importer dans l'instance locale : la sync de miroir.py (skill synchronisation-rag, dépôt officiel Narragora)
+                           #    écrit le corpus dans data/ ET le registre registre_narragoRAG.json
+git add RAG/           # 4. committer l'état du corpus et du registre
 git commit -m "lightrag : <description du lot importé>"
 git push                 # 5. pousser authentifié (voir ci-dessous)
 ```
@@ -72,11 +73,11 @@ Dans le dépôt officiel, le service LightRAG de ce gestuel est le service `ligh
 **Rattraper le corpus d'un autre membre**
 
 ```bash
-git pull --rebase          # récupère l'état du corpus (KV, graphe, statut des documents)
+git pull --rebase          # récupère l'état du corpus (KV, graphe, statut des documents) et du registre
 docker compose -f ~/.narragora/docker-compose.yml stop lightrag   # arrêter le conteneur LightRAG, l'outil de reconstruction l'exige
 ```
 
-Les fichiers de `data/` arrivent par le pull, les vecteurs ne voyagent pas, ils se reconstruisent sur le poste. On arrête d'abord le conteneur LightRAG, l'outil officiel `lightrag-rebuild-vdb` exige son arrêt, tout écrivain concurrent corrompt ou perd des mises à jour. L'outil vit dans l'image LightRAG, il se lance en conteneur jetable, un `docker exec` est impossible sur un conteneur arrêté et l'outil n'est pas installé sur le poste :
+Les fichiers de `data/` arrivent par le pull, le registre `registre_narragoRAG.json` avec eux — un membre qui rattrape le corpus rattrape la trace des imports. Les vecteurs ne voyagent pas, ils se reconstruisent sur le poste. On arrête d'abord le conteneur LightRAG, l'outil officiel `lightrag-rebuild-vdb` exige son arrêt, tout écrivain concurrent corrompt ou perd des mises à jour. L'outil vit dans l'image LightRAG, il se lance en conteneur jetable, un `docker exec` est impossible sur un conteneur arrêté et l'outil n'est pas installé sur le poste :
 
 ```bash
 docker run -it --rm \

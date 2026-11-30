@@ -20,4 +20,6 @@ La bibliothèque porte deux racines :
 
 Quand une vague démarre — nouvelle branche Git, nouveau dossier dans Zotero —, le profil Enquête crée le dossier de la vague sous la racine « en cours », nommé « vague N », en recopiant le contenu de `vague-template/`. À la clôture, le merge ramène la vague sur la branche principale et le dossier Zotero quitte la racine « en cours » pour la racine « terminées ». Une vague mergée ne se renégocie plus, discutable uniquement par les vagues suivantes.
 
+Le dossier de la vague n'est pas la seule structure de la bibliothèque : elle porte aussi le dossier **« RAG »**, la télécommande du corpus LightRAG de l'enquête — un item qui y vit avec sa pièce jointe `.md` est importé dans l'instance, le tag `narragoRAG` sur la pièce jointe l'indexe. Le dossier se résout par son nom, il ne se recopie pas à l'ouverture des vagues. Le gestuel complet vit dans le `README.md` du dossier `RAG/` du dépôt.
+
 Le détail du rôle de Zotero dans le flux d'enquête vit dans la documentation Narragora, section Ressources, page Zotero.
