@@ -7,6 +7,7 @@ Ce dossier contient l'instance LightRAG du dépôt (celle de la Documentation da
 | Chemin | Rôle |
 |---|---|
 | `data/` | Le corpus mutualisé. Le KV, le graphe d'entités et le statut des documents, en fichiers JSON versionnés dans le dépôt. Jamais les vecteurs, ils vivent dans le Qdrant du poste |
+| `registre_narragoRAG.json` | Le registre des imports du miroir (slugs déjà importés). Versionné, il voyage avec le corpus. Il naît à la première synchronisation du miroir, le template n'en porte pas de copie pré-remplie |
 | `env/.env.lightrag` | Les variables officielles de l'instance de ce dépôt (backends de stockage, URL de Qdrant, chunking, modèle et dimensions d'embedding). Versionnées, sans aucun secret |
 | `.env.example` | Le gabarit des variables privées du poste, à copier en `.env` (jamais versionné). Porte les hôtes et clés du LLM et de l'embedding, la valeur `WORKSPACE` de l'instance |
 | `.gitignore` local | Exclut le `.env` privé du versionnage |
@@ -19,9 +20,31 @@ Ce dossier contient l'instance LightRAG du dépôt (celle de la Documentation da
 
 La variable `WORKSPACE` isole cette instance dans le Qdrant du poste. Le conteneur de la stack héberge les vecteurs de toutes les instances du poste, il n'écrit rien dans `data/`, chaque instance y occupe son propre espace de travail. La valeur est propre au dépôt, une par instance, `documentation` pour celui-ci, `enquête-<nom>` dans un dépôt d'enquête. La variable vit dans le `.env` privé et jamais dans `env/.env.lightrag`, parce qu'elle ne régit que les vecteurs, locaux et jamais mutualisés. La régler sur le poste ne touche pas au corpus partagé.
 
+## La télécommande : le dossier Zotero « RAG »
+
+La synchronisation Zotero↔LightRAG reste un acte à la demande, jamais automatique. Le dossier Zotero « RAG » de l'enquête est la **télécommande** du corpus : le miroir (`miroir.py`, distribution Hermes Agent du dépôt officiel Narragora, skill `synchronisation-rag`) lit la bibliothèque et règle l'instance locale à l'état exact du dossier — le gestuel d'appel vit dans cette skill. La pièce jointe fait toujours foi — jamais le PDF binaire, la conversion MinerU passe d'abord.
+
+Le dossier commande un corpus **trois états**, pilotés par deux signaux : la **présence** de l'item dans le dossier, et le **tag `narragoRAG`** porté par l'attachment `.md` (jamais par l'item parent).
+
+| État | Signal | Effet dans LightRAG |
+|---|---|---|
+| **Indexé** | Item présent dans le dossier + tag `narragoRAG` sur l'attachment `.md` | Document importé ET indexé — servi à la requête |
+| **Importé, non indexé** | Item présent, sans le tag | Document importé mais désindexé (cache-préservé : `delete_file=false`, `delete_llm_cache=false`) |
+| **Désactivé** | Item absent du dossier | Désindexation cache-préservée, jamais de purge totale |
+
+Les gestes correspondants :
+
+- **Indexer** un document : glisser l'item dans le dossier « RAG », puis taguer l'attachment `.md` avec `narragoRAG`.
+- **Désindexer sans perdre l'import** : retirer le tag de l'attachment `.md`. Le document n'est plus servi, mais son extraction LLM reste en cache — le remettre en tag réactive le document à coût quasi nul.
+- **Désactiver** : retirer l'item du dossier. Même désindexation cache-préservée, le document et son cache ne sont jamais purgés du tout.
+
+## Le registre des imports
+
+Le miroir tient `RAG/registre_narragoRAG.json`, versionné dans le dépôt à côté du corpus mutualisé. Il mémorise les slugs déjà importés. Il est indispensable : LightRAG ne conserve pas la source des ingesta texte, l'état « importé mais non indexé » est indétectable depuis LightRAG seul — seul le registre le dit. Il voyage avec le corpus, un membre qui rattrape l'état du dépôt rattrape le registre avec.
+
 ## Gestuel de mutualisation
 
-La discipline est celle du protocole Git du dépôt, application après application, le LLM appelé par les services du poste. La synchronisation avec le dossier Zotero « RAG » reste un acte à la demande.
+La discipline est celle du protocole Git du dépôt, application après application, le LLM appelé par les services du poste.
 
 **Pousser un travail sur le corpus**
 
