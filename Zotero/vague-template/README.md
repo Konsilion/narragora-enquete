@@ -17,18 +17,18 @@ vague N/
 │   └── note « Compte rendu d'enquête »
 └── 3 - Narration & Graphe/
     ├── 1 - Avant Kumu/
-    │   └── item « Narration - v1 »
+    │   └── item « Narration vague N - v1 »
     │       ├── notes narratives (« Narrative n°1 », « Narrative n°2 », …)
     │       └── pièces jointes de l'export (individus.ttl, import-kumu.xlsx)
     └── 2 - Apres Kumu/
-        └── item « Narration - v2 »
+        └── item « Narration vague N - v2 »
 ```
 
 Chaque collection porte son numéro de phase, la numérotation fait foi :
 
 1. **« 1 - Strategie & Corpus initial »** : la stratégie, son cadrage et le corpus initial de la vague. Y vit la note modèle « Stratégie de la vague », remplie au cadrage (étape 0) puis complétée par l'agent de ses requêtes web.
 2. **« 2 - Enquete & Corpus final »** : les inscriptions collectées et le corpus déplacé depuis la phase 1. Y vit la note modèle « Compte rendu d'enquête », remplie à la fin de la collecte.
-3. **« 3 - Narration & Graphe »** : la narration et le graphe. Ses sous-collections séparent le avant et l'après Kumu : « 1 - Avant Kumu » porte l'item « Narration - v1 », ses notes narratives et les pièces jointes de l'export (`individus.ttl`, `import-kumu.xlsx`) ; « 2 - Apres Kumu » porte l'item « Narration - v2 », la version consolidée de la narration.
+3. **« 3 - Narration & Graphe »** : la narration et le graphe. Ses sous-collections séparent le avant et l'après Kumu : « 1 - Avant Kumu » porte l'item « Narration vague N - v1 », ses notes narratives et les pièces jointes de l'export (`individus.ttl`, `import-kumu.xlsx`) ; « 2 - Apres Kumu » porte l'item « Narration vague N - v2 », la version consolidée de la narration.
 
 ## La note « Stratégie de la vague »
 
@@ -77,10 +77,10 @@ Modèle déposé dans « 2 - Enquete & Corpus final » au lancement de la collec
 
 ## La narration
 
-« Narration - v1 » vit dans « 1 - Avant Kumu », « Narration - v2 » dans « 2 - Apres Kumu ». Ce sont des items Zotero de type « article de revue », sans créateur ni métadonnée.
+« Narration vague N - v1 » vit dans « 1 - Avant Kumu », « Narration vague N - v2 » dans « 2 - Apres Kumu ». Ce sont des items Zotero de type « article de revue », sans créateur ni métadonnée.
 
 La narration vit dans les **notes narratives** attachées à l'item : « Narrative n°1 », « Narrative n°2 », etc., autant que nécessaire. Chaque note — une « narrative » — traite une histoire et mobilise des sources du corpus final (événements, acteurs, etc.), comme les chapitres d'un livre. Le nombre de narratives se juge à l'ampleur de la connaissance à mobiliser.
 
-Les pièces jointes de l'export vivent avec la v1, attachées à l'item « Narration - v1 » : `individus.ttl` et `import-kumu.xlsx`, l'export Kumu dérivé d'`individus.ttl`.
+Les pièces jointes de l'export vivent avec la v1, attachées à l'item « Narration vague N - v1 » : `individus.ttl` et `import-kumu.xlsx`, l'export Kumu dérivé d'`individus.ttl`.
 
-« Narration - v2 » est la version consolidée de la narration après le passage dans Kumu : mise en accord avec le peuplement mis à jour du retour de Kumu, relue et validée par l'enquêteur.
+« Narration vague N - v2 » est la version consolidée de la narration après le passage dans Kumu : mise en accord avec le peuplement mis à jour du retour de Kumu, relue et validée par l'enquêteur.
