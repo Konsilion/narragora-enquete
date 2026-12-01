@@ -5,7 +5,7 @@ L'ABox de l'enquête : ses individus, ses consignations de commits, son thésaur
 - `individus.ttl` : l'ABox peuplée, écriture strictement additive, vague après vague.
 - `commits.ttl` : l'ABox d'introspection, le regroupement des commits consigné à la clôture de chaque vague.
 - `Thesaurus/` : le thésaurus Narragora, dont l'arbre « Type d'inscription ».
-- `import-kumu.xlsx` : le fichier d'import Kumu courant, dérivé d'`individus.ttl` par le peuplement.
+- `import-kumu.xlsx` : le fichier d'import Kumu courant, non livré par le template, il naît au peuplement (voir ci-dessous).
 
 ## Le fichier d'import Kumu dans ABox
 
