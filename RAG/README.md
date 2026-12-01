@@ -1,13 +1,13 @@
 # Le corpus RAG du dépôt
 
-Ce dossier contient l'instance LightRAG du dépôt (celle de la Documentation dans le dépôt officiel, celle de l'enquête dans chaque dépôt d'enquête). Le dossier porte le nom court `RAG`, plus parlant pour l'équipe, le moteur derrière reste LightRAG. Le corpus mutualisé voyage avec le dépôt. Le KV, le graphe d'entités et le statut des documents vivent dans `data/`, en fichiers JSON versionnés. Les vecteurs ne voyagent pas, ils vivent dans le Qdrant du poste, un conteneur de la stack Docker. C'est la **mutualisation**. Un document importé par un membre, une fois committé et poussé, arrive chez tous avec son graphe et ses chunks, sans que personne repaye l'extraction LLM. Chaque membre reconstruit ses vecteurs localement, un acte quasi gratuit avec `mistral-embed`.
+Ce dossier contient l'instance LightRAG du dépôt, celle de l'enquête dans le dépôt d'enquête. Le dossier porte le nom court `RAG`, plus parlant pour l'équipe, le moteur derrière reste LightRAG. Le corpus mutualisé voyage avec le dépôt. Le KV, le graphe d'entités et le statut des documents vivent dans `data/`, en fichiers JSON versionnés. Les vecteurs ne voyagent pas, ils vivent dans le Qdrant du poste, un conteneur de la stack Docker. C'est la **mutualisation**. Un document importé par un membre, une fois committé et poussé, arrive chez tous avec son graphe et ses chunks, sans que personne repaye l'extraction LLM. Chaque membre reconstruit ses vecteurs localement, un acte quasi gratuit avec `mistral-embed`.
 
 ## Contenu
 
 | Chemin | Rôle |
 |---|---|
 | `data/` | Le corpus mutualisé. Le KV, le graphe d'entités et le statut des documents, en fichiers JSON versionnés dans le dépôt. Jamais les vecteurs, ils vivent dans le Qdrant du poste |
-| `registre_narragoRAG.json` | Le registre des imports du miroir (slugs déjà importés). Versionné, il voyage avec le corpus. Il naît à la première synchronisation du miroir, le template n'en porte pas de copie pré-remplie |
+| `registre_narragoRAG.json` | Le registre des imports du miroir (slugs déjà importés). Versionné, il voyage avec le corpus. Il naît à la première synchronisation du miroir |
 | `env/.env.lightrag` | Les variables officielles de l'instance de ce dépôt (backends de stockage, URL de Qdrant, chunking, modèle et dimensions d'embedding). Versionnées, sans aucun secret |
 | `.env.example` | Le gabarit des variables privées du poste, à copier en `.env` (jamais versionné). Porte les hôtes et clés du LLM et de l'embedding, la valeur `WORKSPACE` de l'instance |
 | `.gitignore` local | Exclut le `.env` privé du versionnage |
@@ -18,7 +18,7 @@ Ce dossier contient l'instance LightRAG du dépôt (celle de la Documentation da
 
 **Les variables privées** (le `.env` local, copié depuis `.env.example`, droits restrictifs) restent sur le poste de chaque membre, clés API LLM et embedding, clé `LIGHTRAG_API_KEY` de l'instance, comptes de la webui, secret de jeton, et la variable `WORKSPACE`. Rien de sensible ne quitte le poste. La clé API `LIGHTRAG_API_KEY` est propre à chaque poste, elle n'authentifie que la requête locale. Le Qdrant local n'exige pas de clé, une éventuelle `QDRANT_API_KEY` vivrait dans cette couche, elle aussi.
 
-La variable `WORKSPACE` isole cette instance dans le Qdrant du poste. Le conteneur de la stack héberge les vecteurs de toutes les instances du poste, il n'écrit rien dans `data/`, chaque instance y occupe son propre espace de travail. La valeur est propre au dépôt, une par instance, `documentation` pour celui-ci, `enquête-<nom>` dans un dépôt d'enquête. La variable vit dans le `.env` privé et jamais dans `env/.env.lightrag`, parce qu'elle ne régit que les vecteurs, locaux et jamais mutualisés. La régler sur le poste ne touche pas au corpus partagé.
+La variable `WORKSPACE` isole cette instance dans le Qdrant du poste. Le conteneur de la stack héberge les vecteurs de toutes les instances du poste, il n'écrit rien dans `data/`, chaque instance y occupe son propre espace de travail. La valeur est propre au dépôt, une par instance, `documentation` pour celui-ci, `enquete-<nom>` dans un dépôt d'enquête. La variable vit dans le `.env` privé et jamais dans `env/.env.lightrag`, parce qu'elle ne régit que les vecteurs, locaux et jamais mutualisés. La régler sur le poste ne touche pas au corpus partagé.
 
 ## La télécommande : le dossier Zotero « RAG »
 
@@ -105,7 +105,7 @@ L'extraction qui construit le graphe appelle le LLM en réponse texte simple. Un
 ## Vérifier l'instance du dépôt
 
 ```bash
-curl -s http://127.0.0.1:9621/health
+curl -s http://127.0.0.1:<port attribué>/health
 ```
 
-Le port de l'instance de ce dépôt est `9621`. Dans un dépôt d'enquête, le bloc service profilé ajouté au compose racine porte son port propre (voir la documentation du dépôt officiel sur la [page Docker compose – Enquêteur](https://narragora.local/ressources/services-locaux/docker-compose/enqueteur.md)).
+Le port de l'instance de ce dépôt est attribué à la création de l'enquête. Le bloc service profilé ajouté au compose racine porte son port propre.

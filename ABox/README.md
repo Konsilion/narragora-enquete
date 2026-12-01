@@ -1,6 +1,6 @@
 # ABox
 
-L'ABox de l'enquête : ses individus, ses consignations de commits, son thésaurus, et le fichier d'import Kumu courant.
+L'ABox de l'enquête : ses individus, ses consignations de commits, son thésaurus.
 
 - `individus.ttl` : l'ABox peuplée, écriture strictement additive, vague après vague.
 - `commits.ttl` : l'ABox d'introspection, le regroupement des commits consigné à la clôture de chaque vague.
