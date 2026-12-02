@@ -1,6 +1,6 @@
-# Enquête
+# Bibliotheque
 
-> **Disclaimer.** Ce dossier est la base « Enquête/ » de la catégorie « Bases de connaissance/ », le nom de la base décrit sa nature, pas son contenant. L'outillage actuel est Zotero, seul outil testé dans le PoC.
+> **Disclaimer.** Ce dossier est la base « Bibliotheque/ » de la catégorie « Bases de connaissance/ », le nom de la base décrit sa nature, pas son contenant. L'outillage actuel est Zotero, seul outil testé dans le PoC.
 
 La bibliothèque Zotero de groupe est la mémoire partagée de l'enquête : chaque vague s'y déroule de bout en bout, avec l'humain. Ce dossier porte le lien entre le dépôt Git et cette bibliothèque.
 
