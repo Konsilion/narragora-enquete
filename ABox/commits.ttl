@@ -33,16 +33,18 @@ git:hash a owl:DatatypeProperty ;
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
     rdfs:label "Depot Git de la documentation Narragora"@fr ;
-    rdfs:comment "Le depot Git /home/bremonni/.hermes/cache/scratch/narragora-enquete-template, generé par git2commits.py le 2026-11-29."@fr .
+    rdfs:comment "Le depot Git /home/bremonni/.narragora/officiel/enquete-template, generé par recenser-commits.py le 2026-12-02."@fr .
 
 # ---------------------------------------------------------------------------
 # Acteurs (E39)
 # ---------------------------------------------------------------------------
+nar:acteurbremonniigemcpn181ugafr a crm:E39_Actor ;
+    rdfs:label "Nicolas Brémond"@fr .
 nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (7), synchronisés depuis git log
+# Commits (29), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -120,4 +122,246 @@ nar:commit8a554a4594e6 a git:Commit ;
 nar:ts-commit8a554a4594e6 a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-11-29T02:08:21+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-11-29T02:08:21+01:00"^^xsd:dateTime .
+
+nar:commit32757307863d a git:Commit ;
+    rdfs:label "ABox des commits régénérée"@fr ;
+    git:hash "32757307863db9a325723df49bd7250bcf09fbe7"^^xsd:string ;
+    crm:P3_has_note "ABox des commits régénérée"@fr ;
+    git:auteur nar:acteurkonsilionusersnoreplygithubcom ;
+    git:le nar:ts-commit32757307863d ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit32757307863d a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T02:08:21+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T02:08:21+01:00"^^xsd:dateTime .
+
+nar:commit481bb38a8fc8 a git:Commit ;
+    rdfs:label "docs : LIGHTRAG_API_KEY est facultative, l'invité exige ni clé ni comptes"@fr ;
+    git:hash "481bb38a8fc8dcdbe79f5a8733feb3869733a757"^^xsd:string ;
+    crm:P3_has_note "docs : LIGHTRAG_API_KEY est facultative, l'invité exige ni clé ni comptes"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit481bb38a8fc8 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit481bb38a8fc8 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T04:13:47+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T04:13:47+01:00"^^xsd:dateTime .
+
+nar:commitd389ccb7baa5 a git:Commit ;
+    rdfs:label "docs : le README est la fiche de présentation de l'enquête, il porte les trois a"@fr ;
+    git:hash "d389ccb7baa5e2ff1c4a440e65a38cfa98e5d6c3"^^xsd:string ;
+    crm:P3_has_note "docs : le README est la fiche de présentation de l'enquête, il porte les trois axes"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitd389ccb7baa5 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitd389ccb7baa5 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T04:35:05+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T04:35:05+01:00"^^xsd:dateTime .
+
+nar:commit0b39acfa5616 a git:Commit ;
+    rdfs:label "rag : le push authentifié du gestuel de mutualisation, l'askpass qui lit le jeto"@fr ;
+    git:hash "0b39acfa561666e3f73d1e42fb280f375c367249"^^xsd:string ;
+    crm:P3_has_note "rag : le push authentifié du gestuel de mutualisation, l'askpass qui lit le jeton du poste"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit0b39acfa5616 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit0b39acfa5616 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T05:04:59+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T05:04:59+01:00"^^xsd:dateTime .
+
+nar:commitdf15bc594184 a git:Commit ;
+    rdfs:label "docs : le template naît avec la fiche-projet — les trois axes en sections, le gé"@fr ;
+    git:hash "df15bc594184d3fd4fd933d1fd396c09d87dc7e8"^^xsd:string ;
+    crm:P3_has_note "docs : le template naît avec la fiche-projet — les trois axes en sections, le générique retiré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitdf15bc594184 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitdf15bc594184 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T12:59:07+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T12:59:07+01:00"^^xsd:dateTime .
+
+nar:commitc4e3fd718891 a git:Commit ;
+    rdfs:label "zotero : le dossier Zotero naît avec le gabarit de vague, recopiable entre enquê"@fr ;
+    git:hash "c4e3fd7188914df381410b7988ff711b316b83d5"^^xsd:string ;
+    crm:P3_has_note "zotero : le dossier Zotero naît avec le gabarit de vague, recopiable entre enquêtes"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitc4e3fd718891 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitc4e3fd718891 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T16:05:56+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T16:05:56+01:00"^^xsd:dateTime .
+
+nar:commitc4881f139e51 a git:Commit ;
+    rdfs:label "zotero : le dossier Zotero est un template, il porte la logique et le gabarit va"@fr ;
+    git:hash "c4881f139e51bbf5b74d09108592240b8f4286de"^^xsd:string ;
+    crm:P3_has_note "zotero : le dossier Zotero est un template, il porte la logique et le gabarit vague-template, aucune information d'état de la bibliothèque"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitc4881f139e51 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitc4881f139e51 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T16:14:10+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T16:14:10+01:00"^^xsd:dateTime .
+
+nar:commit0932d7a7395a a git:Commit ;
+    rdfs:label "docs : les vagues reprennent le triptyque de l'enquête sans le changer"@fr ;
+    git:hash "0932d7a7395a863bccadc2e2f5eeaccc479a1f27"^^xsd:string ;
+    crm:P3_has_note "docs : les vagues reprennent le triptyque de l'enquête sans le changer"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit0932d7a7395a ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit0932d7a7395a a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T20:13:47+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T20:13:47+01:00"^^xsd:dateTime .
+
+nar:commitdfd21cb9fc98 a git:Commit ;
+    rdfs:label "audit : dossier Zotero « RAG » et placeholder enquete-<nom> corrigés"@fr ;
+    git:hash "dfd21cb9fc98a6707596d1fec2bdd96e77b2283e"^^xsd:string ;
+    crm:P3_has_note "audit : dossier Zotero « RAG » et placeholder enquete-<nom> corrigés"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitdfd21cb9fc98 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitdfd21cb9fc98 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T20:25:21+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T20:25:21+01:00"^^xsd:dateTime .
+
+nar:commitaadb966d62d0 a git:Commit ;
+    rdfs:label "git : RAG/.gitignore aligné sur le dépôt officiel — data/ ignoré sauf .gitkeep"@fr ;
+    git:hash "aadb966d62d04743a5c1c56acdb0558e5f369527"^^xsd:string ;
+    crm:P3_has_note "git : RAG/.gitignore aligné sur le dépôt officiel — data/ ignoré sauf .gitkeep"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitaadb966d62d0 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitaadb966d62d0 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-29T20:36:03+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-29T20:36:03+01:00"^^xsd:dateTime .
+
+nar:commite01bfa8ab29b a git:Commit ;
+    rdfs:label "rag : doctrine trois états par tag narragoRAG — télécommande, registre des impor"@fr ;
+    git:hash "e01bfa8ab29bbd42c6c4675885705a9642321a33"^^xsd:string ;
+    crm:P3_has_note "rag : doctrine trois états par tag narragoRAG — télécommande, registre des imports, gestuel de synchronisation renvoyé à la skill synchronisation-rag"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commite01bfa8ab29b ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commite01bfa8ab29b a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T12:02:57+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T12:02:57+01:00"^^xsd:dateTime .
+
+nar:commit598e8c10c92b a git:Commit ;
+    rdfs:label "rag : registre intégré au gestuel de mutualisation (sync du miroir, commit et ra"@fr ;
+    git:hash "598e8c10c92b0baada4d61993dbe170d4602607e"^^xsd:string ;
+    crm:P3_has_note "rag : registre intégré au gestuel de mutualisation (sync du miroir, commit et rattrapage), dossier « RAG » documenté dans Zotero/README"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit598e8c10c92b ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit598e8c10c92b a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T12:21:27+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T12:21:27+01:00"^^xsd:dateTime .
+
+nar:commite1783a940309 a git:Commit ;
+    rdfs:label "zotero : gabarit de vague aligné sur la doctrine de la narration — items Narrati"@fr ;
+    git:hash "e1783a9403096f8bc78ed458e53aa3f5e2949e1b"^^xsd:string ;
+    crm:P3_has_note "zotero : gabarit de vague aligné sur la doctrine de la narration — items Narration - v1/v2, notes narratives multiples, pièces jointes de l'export"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commite1783a940309 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commite1783a940309 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T12:46:52+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T12:46:52+01:00"^^xsd:dateTime .
+
+nar:commit08e9c3359b81 a git:Commit ;
+    rdfs:label "zotero : désignation des items narration du gabarit alignée sur la vague — « Nar"@fr ;
+    git:hash "08e9c3359b8177de5798abba45f7d8a9be34d432"^^xsd:string ;
+    crm:P3_has_note "zotero : désignation des items narration du gabarit alignée sur la vague — « Narration vague N - v1/v2 »"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit08e9c3359b81 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit08e9c3359b81 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T13:46:35+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T13:46:35+01:00"^^xsd:dateTime .
+
+nar:commite2b61bd19344 a git:Commit ;
+    rdfs:label "zotero : gabarit de vague à la structure Narratives/Fragments"@fr ;
+    git:hash "e2b61bd193447aefed2ddcd9a7fffc5692d7ca0b"^^xsd:string ;
+    crm:P3_has_note "zotero : gabarit de vague à la structure Narratives/Fragments"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commite2b61bd19344 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commite2b61bd19344 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T18:50:07+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T18:50:07+01:00"^^xsd:dateTime .
+
+nar:commit9b199eabba0a a git:Commit ;
+    rdfs:label "ABox : consigner la convention import-kumu.xlsx — copie dans ABox/ dès le peuple"@fr ;
+    git:hash "9b199eabba0a62c6843149340d67fbaf0ceab57e"^^xsd:string ;
+    crm:P3_has_note "ABox : consigner la convention import-kumu.xlsx — copie dans ABox/ dès le peuplement, commit et push"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit9b199eabba0a ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit9b199eabba0a a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-11-30T23:42:20+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-11-30T23:42:20+01:00"^^xsd:dateTime .
+
+nar:commite26c4f1da309 a git:Commit ;
+    rdfs:label "audit Z7, gabarits hors site"@fr ;
+    git:hash "e26c4f1da309438b0df9aacee8b945ef42ee4002"^^xsd:string ;
+    crm:P3_has_note "audit Z7, gabarits hors site"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commite26c4f1da309 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commite26c4f1da309 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-01T21:49:12+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-01T21:49:12+01:00"^^xsd:dateTime .
+
+nar:commitab054aa452ed a git:Commit ;
+    rdfs:label "audit transverse, corrections résiduelles"@fr ;
+    git:hash "ab054aa452ed370433187aa7b2c85d5672a61819"^^xsd:string ;
+    crm:P3_has_note "audit transverse, corrections résiduelles"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitab054aa452ed ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitab054aa452ed a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-01T22:09:37+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-01T22:09:37+01:00"^^xsd:dateTime .
+
+nar:commitfd7f4c81eee5 a git:Commit ;
+    rdfs:label "zotero : disclaimer PoC, la base « Enquête/ » de la catégorie « Bases de connais"@fr ;
+    git:hash "fd7f4c81eee52108fb4ad35e88be49515f106eff"^^xsd:string ;
+    crm:P3_has_note "zotero : disclaimer PoC, la base « Enquête/ » de la catégorie « Bases de connaissance/ »"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitfd7f4c81eee5 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitfd7f4c81eee5 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T12:40:50+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T12:40:50+01:00"^^xsd:dateTime .
+
+nar:commit40888c0b0bee a git:Commit ;
+    rdfs:label "structure : Zotero devient « Bases de connaissance/Enquête »"@fr ;
+    git:hash "40888c0b0bee32b32f4c15706d9b4a2ead25971b"^^xsd:string ;
+    crm:P3_has_note "structure : Zotero devient « Bases de connaissance/Enquête »"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit40888c0b0bee ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit40888c0b0bee a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T13:20:28+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T13:20:28+01:00"^^xsd:dateTime .
+
+nar:commitdcec2c3959b3 a git:Commit ;
+    rdfs:label "recâblage : titre du README de la base Enquête"@fr ;
+    git:hash "dcec2c3959b3b5df26cdf2a54cae4a439d006e8a"^^xsd:string ;
+    crm:P3_has_note "recâblage : titre du README de la base Enquête"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitdcec2c3959b3 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitdcec2c3959b3 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T13:24:40+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T13:24:40+01:00"^^xsd:dateTime .
+
+nar:commit8059149c585a a git:Commit ;
+    rdfs:label "structure : la base Enquête/ devient Bibliotheque/"@fr ;
+    git:hash "8059149c585ac5646182222a254193c4e79d582e"^^xsd:string ;
+    crm:P3_has_note "structure : la base Enquête/ devient Bibliotheque/"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit8059149c585a ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit8059149c585a a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T14:42:10+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T14:42:10+01:00"^^xsd:dateTime .
 
