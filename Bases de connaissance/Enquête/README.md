@@ -1,4 +1,4 @@
-# Zotero
+# Enquête
 
 > **Disclaimer.** Ce dossier est la base « Enquête/ » de la catégorie « Bases de connaissance/ », le nom de la base décrit sa nature, pas son contenant. L'outillage actuel est Zotero, seul outil testé dans le PoC.
 
