@@ -1,0 +1,8 @@
+site_name: Documentation de l'enquête
+site_description: La documentation de l'enquête, sa constitution lui est propre.
+theme:
+  name: material
+  variant: modern
+  language: fr
+nav:
+  - Accueil: index.md

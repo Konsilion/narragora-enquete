@@ -1,3 +1,6 @@
+# Sortie compilée du site (regénérée par zensical build)
+site/
+.cache/
 # Bytecode Python (regénéré à l'exécution)
 __pycache__/
 
