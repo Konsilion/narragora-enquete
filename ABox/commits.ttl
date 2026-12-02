@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (29), synchronisés depuis git log
+# Commits (35), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -364,4 +364,70 @@ nar:commit8059149c585a a git:Commit ;
 nar:ts-commit8059149c585a a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-02T14:42:10+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-02T14:42:10+01:00"^^xsd:dateTime .
+
+nar:commit84b33abda2b7 a git:Commit ;
+    rdfs:label "abox : commits.ttl régénéré"@fr ;
+    git:hash "84b33abda2b7fa5d82363f5caa0eda2b35935ed9"^^xsd:string ;
+    crm:P3_has_note "abox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit84b33abda2b7 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit84b33abda2b7 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T14:42:57+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T14:42:57+01:00"^^xsd:dateTime .
+
+nar:commitfa6224b8daa2 a git:Commit ;
+    rdfs:label "structure : le dossier RAG/ descend sous Bases de connaissance/Bibliotheque/RAG/"@fr ;
+    git:hash "fa6224b8daa2accb3f2f13485bb68187bbc56fab"^^xsd:string ;
+    crm:P3_has_note "structure : le dossier RAG/ descend sous Bases de connaissance/Bibliotheque/RAG/"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitfa6224b8daa2 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitfa6224b8daa2 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T16:50:32+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T16:50:32+01:00"^^xsd:dateTime .
+
+nar:commitf9a3c7e3c85d a git:Commit ;
+    rdfs:label "Scaffold Documentation/ Zensical minimal dans le template (mission 3)"@fr ;
+    git:hash "f9a3c7e3c85d77c6afa143b5a800bf51585f05c6"^^xsd:string ;
+    crm:P3_has_note "Scaffold Documentation/ Zensical minimal dans le template (mission 3)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitf9a3c7e3c85d ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitf9a3c7e3c85d a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T17:34:14+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T17:34:14+01:00"^^xsd:dateTime .
+
+nar:commitf685de7726f8 a git:Commit ;
+    rdfs:label "structure : base « Skills/ » embarquée (narragora/ + enquete/, vides)"@fr ;
+    git:hash "f685de7726f8356f5177f6fb8a63df136e7e00ec"^^xsd:string ;
+    crm:P3_has_note "structure : base « Skills/ » embarquée (narragora/ + enquete/, vides)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitf685de7726f8 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitf685de7726f8 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T18:29:44+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T18:29:44+01:00"^^xsd:dateTime .
+
+nar:commitf273c402ce26 a git:Commit ;
+    rdfs:label "Renomme Skills/enquete/ en Skills/local/"@fr ;
+    git:hash "f273c402ce26aa23657e366693ae97fc517d695f"^^xsd:string ;
+    crm:P3_has_note "Renomme Skills/enquete/ en Skills/local/"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitf273c402ce26 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitf273c402ce26 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T18:51:51+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T18:51:51+01:00"^^xsd:dateTime .
+
+nar:commit852d0fa86d9c a git:Commit ;
+    rdfs:label "La base Skills/ devient les dossiers Hermes Agent du dépôt"@fr ;
+    git:hash "852d0fa86d9c60d688230aff33ebf1123d6df326"^^xsd:string ;
+    crm:P3_has_note "La base Skills/ devient les dossiers Hermes Agent du dépôt"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit852d0fa86d9c ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit852d0fa86d9c a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T22:15:02+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T22:15:02+01:00"^^xsd:dateTime .
 
