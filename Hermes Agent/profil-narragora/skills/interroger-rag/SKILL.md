@@ -5,7 +5,7 @@ description: "Use when interroger le corpus de l'instance LightRAG du profil."
 
 # Interroger RAG
 
-Skill du domaine LightRAG, commune aux profils de Narragora. Elle porte l'interrogation du corpus du profil, indexé dans son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
+Skill du domaine LightRAG, commune aux profils de Narragora. Elle porte l'interrogation du corpus du profil, indexé dans son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil Narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
 
 ## Ce que fait l'agent
 

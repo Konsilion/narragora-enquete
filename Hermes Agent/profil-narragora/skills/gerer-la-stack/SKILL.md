@@ -5,7 +5,7 @@ description: "Use when déployer ou gérer la stack Docker du poste et ses servi
 
 # Gérer la stack
 
-Skill du domaine stack du profil commun. Elle porte le déploiement et la gestion de la stack Docker du poste et de ses services : l'instance LightRAG de la Documentation, Hindsight et sa base, Qdrant, Crawl4AI. La mécanique de chaque service vit dans les références de la présente skill : [references/lightrag.md](references/lightrag.md), [references/hindsight.md](references/hindsight.md), [references/crawl4ai.md](references/crawl4ai.md), [references/qdrant.md](references/qdrant.md). L'interrogation et la synchronisation du corpus restent portées par les skills communes `interroger-rag` et `synchronisation-rag`, l'usage de la mémoire par les profils par la skill commune `utiliser-hindsight`.
+Skill du domaine stack du profil Narragora. Elle porte le déploiement et la gestion de la stack Docker du poste et de ses services : l'instance LightRAG de la Documentation, Hindsight et sa base, Qdrant, Crawl4AI. La mécanique de chaque service vit dans les références de la présente skill : [references/lightrag.md](references/lightrag.md), [references/hindsight.md](references/hindsight.md), [references/crawl4ai.md](references/crawl4ai.md), [references/qdrant.md](references/qdrant.md). L'interrogation et la synchronisation du corpus restent portées par les skills communes `interroger-rag` et `synchronisation-rag`, l'usage de la mémoire par les profils par la skill commune `utiliser-hindsight`.
 
 ## Ce que fait l'agent
 

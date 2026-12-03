@@ -5,7 +5,7 @@ description: "Use when synchroniser le corpus de l'instance LightRAG avec le dos
 
 # Synchroniser le corpus
 
-Skill du domaine LightRAG, appelée par la skill `interroger-rag`. Elle porte la synchronisation entre le dossier « RAG » de la bibliothèque Zotero du profil et le corpus de son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
+Skill du domaine LightRAG, appelée par la skill `interroger-rag`. Elle porte la synchronisation entre le dossier « RAG » de la bibliothèque Zotero du profil et le corpus de son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil Narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
 
 ## Ce que fait l'agent
 

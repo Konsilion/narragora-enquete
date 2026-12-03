@@ -5,7 +5,7 @@ description: "Use when créer, mettre à jour, renommer ou fermer un profil d'en
 
 # Gérer les profils
 
-Skill du domaine profils du profil commun. Elle porte le cycle de vie des profils d'enquête du poste : création, mise à jour, renommage, fermeture. La création détaillée geste après geste vit dans la référence de création ([references/creer-enquete.md](references/creer-enquete.md)) ; cette skill porte la vue d'ensemble du cycle et les gestes qui n'y figurent pas.
+Skill du domaine profils du profil Narragora. Elle porte le cycle de vie des profils d'enquête du poste : création, mise à jour, renommage, fermeture. La création détaillée geste après geste vit dans la référence de création ([references/creer-enquete.md](references/creer-enquete.md)) ; cette skill porte la vue d'ensemble du cycle et les gestes qui n'y figurent pas.
 
 ## Ce que fait l'agent
 
