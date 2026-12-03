@@ -17,7 +17,7 @@
 #  ARBRE 1 « RÔLE NARRATIF » (ex-thésaurus narratif) : les rôles des acteurs
 #  d'un récit. Les individus Role de la NOnt (range de hasRole) sont typés
 #  via P2_has_type. Le média n'est pas ici, il vit dans les classes du module
-#  (TextFragment, ImageFragment, AudioFragment, VideoFragment ⊑ MediaFragment).
+#  (TextChunk, ImageChunk, AudioChunk, VideoChunk ⊑ MediaChunk).
 #
 #  ARBRE 2 « TYPE D'INSCRIPTION » (ex-thésaurus de l'enquête) : le genre des
 #  inscriptions, migration de la classification de ontologie-v27.ttl (sous-classes
