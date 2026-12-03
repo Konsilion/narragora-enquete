@@ -1,0 +1,97 @@
+# =============================================================================
+# narragora-config.yaml — point d'entrée unique des réglages LLM du dispositif.
+#
+# Tout changement de fournisseur, d'endpoint ou de modèle d'une application
+# consommatrice se fait ICI, puis s'applique par profil-narragora/tools/
+# llm-config.py (dry-run par défaut, --apply pour écrire réellement).
+# Aucune clé ne vit dans ce fichier, chaque clé est désignée par le nom de sa
+# variable d'environnement (key_env), lue dans l'environnement du poste ou
+# ~/.hermes/.env.
+#
+# Périmètre géré : le LLM de la stack (Hindsight), l'instance LightRAG de la
+# Documentation (rôles LLM et embedding), le profil Hermes « narragora »,
+# les outils ABox (individu.py lit ce fichier directement à l'exécution).
+# Les dépôts et profils d'enquête ne sont PAS gérés ici, ils gardent leurs
+# propres réglages.
+#
+# Piège embedding : le modèle et la dimension d'embedding sont l'identité du
+# corpus mutualisé (versionnés dans RAG/env/.env.lightrag). Les changer
+# invalide les vecteurs du Qdrant : llm-config.py affiche alors la procédure
+# lightrag-rebuild-vdb à jouer après application, et le .env.lightrag modifié
+# se commite dans le dépôt.
+# =============================================================================
+
+providers:
+  mistral:
+    base_url: https://api.mistral.ai/v1
+    key_env: MISTRAL_API_KEY
+    key_env_repli: [HERMES_CUSTOM_API_MISTRAL_AI_API_KEY]   # nom historique en repli
+    hermes:
+      nom: api-mistral-ai
+      api: https://api.mistral.ai/v1
+      default_model: zai-glm-5-3
+  ollama-cloud:
+    base_url: https://ollama.com/v1
+    key_env: OLLAMA_API_KEY
+    hermes:
+      nom: ollama-cloud
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    key_env: OPENROUTER_API_KEY
+    hermes:
+      nom: openrouter
+
+# Fournisseur par défaut des blocs llm qui ne nomment pas le leur explicitement.
+provider_actif: mistral
+
+apps:
+  # Le LLM de la consolidation mémoire (variables HINDSIGHT_API_LLM_* du .env
+  # de la stack).
+  hindsight:
+    llm:
+      provider: ollama-cloud
+      model: glm-5.3-flash
+
+  # L'instance LightRAG de la Documentation. Le chemin du dossier RAG/ se
+  # résout depuis LIGHTRAG_DOCUMENT du .env de la stack, jamais ici.
+  # L'identité du corpus (embedding) suit, les autres réglages de l'instance
+  # vivent dans RAG/env/.env.lightrag et ne se pilotent pas d'ici.
+  lightrag-documentation:
+    llm:
+      model: mistral-medium-3.5   # réponse texte simple exigée en v1.5.8, pas de blocs thinking
+    embedding:
+      provider: mistral
+      model: mistral-embed
+      dim: 1024
+
+  # Les outils ABox (individu.py), qui lisent ce fichier directement.
+  outils-abox:
+    llm:
+      model: zai-glm-5-3
+      effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max
+
+# Les profils Hermes du poste, pilotés par hermes config set au moment de
+# l'application (doctrine du bloc modèle, la clé atterrit dans le .env du
+# profil). Les profils d'enquête ne se listent pas ici.
+profils_hermes:
+  - nom: narragora
+    llm:
+      provider: ollama-cloud
+      model: glm-5.3
+
+# -----------------------------------------------------------------------------
+# BASCULE ARBITRÉE (à appliquer quand le poste est prêt, crédits OpenRouter
+# chargés) : basculer le chat sur ollama-cloud et l'embedding sur OpenRouter.
+#   1. provider_actif: ollama-cloud   (ci-dessus, à la place de mistral)
+#   2. bloc embedding de lightrag-documentation :
+#        provider: openrouter
+#        model: mistralai/mistral-embed-2312
+#        dim: 1024
+#   3. lancer llm-config.py (dry-run), contrôler le diff, puis --apply.
+# Modèle d'embedding arbitré : mistralai/mistral-embed-2312 (dim vérifiée par
+# un appel réel au moment de l'application). Après application, le changement
+# d'embedding exige le rebuild des vecteurs (lightrag-rebuild-vdb) et le
+# commit du .env.lightrag. Les dépôts d'enquête (et le template
+# narragora-enquete) restent hors du mécanisme : si leur épinglage embedding
+# doit suivre la bascule, c'est un arbitrage séparé du mainteneur.
+# -----------------------------------------------------------------------------
