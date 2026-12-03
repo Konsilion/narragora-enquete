@@ -51,6 +51,10 @@ services:
       HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:?}
       HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:?}
       HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:?}
+      # Effort de raisonnement (bloc hindsight du YAML) : facultatif, absent
+      # du .env le modèle garde son défaut. Les options du provider openai
+      # ne passent au conteneur que par cette liste.
+      HINDSIGHT_API_LLM_REASONING_EFFORT: ${HINDSIGHT_API_LLM_REASONING_EFFORT:-}
       HINDSIGHT_API_LOG_LEVEL: info
 
   lightrag:

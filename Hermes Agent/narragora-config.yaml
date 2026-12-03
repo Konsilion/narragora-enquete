@@ -11,6 +11,8 @@
 # Périmètre géré : le LLM de la stack (Hindsight), l'instance LightRAG de la
 # Documentation (rôles LLM et embedding), le profil Hermes « narragora »,
 # les outils ABox (individu.py lit ce fichier directement à l'exécution).
+# L'effort de raisonnement se déclare par bloc llm (effort_raisonnement,
+# valeurs low / high / max), llm-config.py l'applique là où un réglage existe.
 # Les dépôts et instances d'enquête ne sont PAS gérés ici, ils gardent leurs
 # propres réglages.
 #
@@ -25,7 +27,6 @@ providers:
   mistral:
     base_url: https://api.mistral.ai/v1
     key_env: MISTRAL_API_KEY
-    key_env_repli: [HERMES_CUSTOM_API_MISTRAL_AI_API_KEY]   # nom historique en repli
     hermes:
       nom: api-mistral-ai
       api: https://api.mistral.ai/v1
@@ -35,6 +36,7 @@ providers:
     key_env: OLLAMA_API_KEY
     hermes:
       nom: ollama-cloud
+      default_model: deepseek-v4.1-flash:1017
   openrouter:
     base_url: https://openrouter.ai/api/v1
     key_env: OPENROUTER_API_KEY
@@ -50,7 +52,8 @@ apps:
   hindsight:
     llm:
       provider: ollama-cloud
-      model: glm-5.3-flash
+      model: deepseek-v4.1-flash:1017
+      effort_raisonnement: max
 
   # L'instance LightRAG de la Documentation. Le chemin du dossier RAG/ se
   # résout depuis LIGHTRAG_DOCUMENT du .env de la stack, jamais ici.
@@ -58,7 +61,8 @@ apps:
   # vivent dans RAG/env/.env.lightrag et ne se pilotent pas d'ici.
   lightrag-documentation:
     llm:
-      model: glm-5.3-flash   # réponse texte simple exigée en v1.5.8 (vérifiée par appel réel), pas de blocs thinking
+      model: deepseek-v4.1-flash:1017   # réponse texte simple exigée en v1.5.8, vérifiée par appel réel (le raisonnement sort dans un champ à part)
+      effort_raisonnement: low   # l'extraction ne demande pas le raisonnement max
     embedding:
       provider: openrouter
       model: mistralai/mistral-embed-2312
@@ -67,8 +71,8 @@ apps:
   # Les outils ABox (individu.py), qui lisent ce fichier directement.
   outils-abox:
     llm:
-      model: glm-5.3-flash
-      effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max
+      model: deepseek-v4.1-flash:1017
+      effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max, le max boucle et rallonge les passes
 
 # Les profils Hermes du poste, pilotés par hermes config set au moment de
 # l'application (doctrine du bloc modèle, la clé atterrit dans le .env du
@@ -77,7 +81,8 @@ profils_hermes:
   - nom: narragora
     llm:
       provider: ollama-cloud
-      model: glm-5.3
+      model: deepseek-v4.1-flash:1017
+      effort_raisonnement: max
 
 # -----------------------------------------------------------------------------
 # BASCULE APPLIQUÉE : le chat suit ollama-cloud (provider_actif), l'embedding

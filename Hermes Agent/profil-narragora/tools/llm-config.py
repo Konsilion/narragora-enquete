@@ -22,14 +22,19 @@ dépôts et instances d'enquête ne sont pas gérés.
 
 Fichiers ciblés :
   ~/.narragora/.env                       HINDSIGHT_API_LLM_BASE_URL, HINDSIGHT_API_LLM_MODEL,
-                                          HINDSIGHT_API_LLM_API_KEY
+                                          HINDSIGHT_API_LLM_API_KEY, HINDSIGHT_API_LLM_REASONING_EFFORT
   <RAG>/.env                             LLM_BINDING, LLM_BINDING_HOST, LLM_MODEL,
-                                          LLM_BINDING_API_KEY, EMBEDDING_BINDING_HOST,
-                                          EMBEDDING_BINDING_API_KEY
+                                          LLM_BINDING_API_KEY, OPENAI_LLM_REASONING_EFFORT,
+                                          EMBEDDING_BINDING_HOST, EMBEDDING_BINDING_API_KEY
   <RAG>/env/.env.lightrag (versionné)     EMBEDDING_MODEL, EMBEDDING_DIM,
                                           EMBEDDING_USE_BASE64 (identité du corpus)
   ~/.hermes/profiles/<nom>/.env           la clé du profil listé dans profils_hermes
-                                          (+ hermes config set model.* et providers.*)
+                                          (+ hermes config set model.*, providers.*,
+                                          agent.reasoning_effort)
+
+L'effort de raisonnement se lit dans le bloc llm de chaque app (clé
+effort_raisonnement), une app qui n'en déclare pas ne voit aucune ligne
+écrite : le réglage reste celui du poste.
 """
 
 import argparse
@@ -265,6 +270,9 @@ def commandes_profil(nom, llm, provider):
         commandes.append("hermes -p %s config set providers.%s.default_model %s"
                          % (nom, hermes_bloc["nom"], hermes_bloc["default_model"]))
     commandes.append("hermes -p %s config set model.key_env %s" % (nom, provider["key_env"]))
+    if llm.get("effort_raisonnement"):
+        commandes.append("hermes -p %s config set agent.reasoning_effort %s"
+                         % (nom, llm["effort_raisonnement"]))
     return commandes
 
 
@@ -367,22 +375,29 @@ def main():
     cibles = []  # (libelle, chemin, mises_a_jour, fichier_versionne)
 
     nom_h, prov_h = blocs["hindsight"]
+    llm_h = cfg["apps"]["hindsight"]["llm"]
     majs_hindsight = {
         "HINDSIGHT_API_LLM_BASE_URL": prov_h["base_url"],
-        "HINDSIGHT_API_LLM_MODEL": cfg["apps"]["hindsight"]["llm"]["model"],
+        "HINDSIGHT_API_LLM_MODEL": llm_h["model"],
         "HINDSIGHT_API_LLM_API_KEY": cles[nom_h],
     }
+    if llm_h.get("effort_raisonnement"):
+        majs_hindsight["HINDSIGHT_API_LLM_REASONING_EFFORT"] = llm_h["effort_raisonnement"]
     cibles.append(("Hindsight (stack)", args.env_stack, majs_hindsight, False))
 
     nom_l, prov_l = blocs["lightrag"]
+    llm_l = cfg["apps"]["lightrag-documentation"]["llm"]
     majs_lightrag = {
         "LLM_BINDING": "openai",
         "LLM_BINDING_HOST": prov_l["base_url"],
-        "LLM_MODEL": cfg["apps"]["lightrag-documentation"]["llm"]["model"],
+        "LLM_MODEL": llm_l["model"],
         "LLM_BINDING_API_KEY": cles[nom_l],
         "EMBEDDING_BINDING_HOST": providers[blocs["lightrag-embedding"][0]]["base_url"],
         "EMBEDDING_BINDING_API_KEY": cles[blocs["lightrag-embedding"][0]],
     }
+    if llm_l.get("effort_raisonnement"):
+        # Option de binding lue au boot par LightRAG (nomenclature OPENAI_LLM_<CHAMP>).
+        majs_lightrag["OPENAI_LLM_REASONING_EFFORT"] = llm_l["effort_raisonnement"]
     cibles.append(("LightRAG Documentation (prive)", os.path.join(rag_dir, ".env"),
                    majs_lightrag, False))
 
