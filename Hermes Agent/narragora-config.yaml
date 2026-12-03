@@ -1,97 +1,35 @@
 # =============================================================================
-# narragora-config.yaml — point d'entrée unique des réglages LLM du dispositif.
+# narragora-config.yaml — la part du fichier que ce dépôt lit lui-même.
 #
-# Tout changement de fournisseur, d'endpoint ou de modèle d'une application
-# consommatrice se fait ICI, puis s'applique par profil-narragora/tools/
-# llm-config.py (dry-run par défaut, --apply pour écrire réellement).
-# Aucune clé ne vit dans ce fichier, chaque clé est désignée par le nom de sa
-# variable d'environnement (key_env), lue dans l'environnement du poste ou
-# ~/.hermes/.env.
+# Les outils ABox (individu.py) lisent ici le bloc apps.outils-abox et les
+# fournisseurs à chaque exécution : cette copie reste donc versionnée dans le
+# dépôt de l'enquête.
 #
-# Périmètre géré : le LLM de la stack (Hindsight), l'instance LightRAG de la
-# Documentation (rôles LLM et embedding), le profil Hermes « narragora »,
-# les outils ABox (individu.py lit ce fichier directement à l'exécution).
-# L'effort de raisonnement se déclare par bloc llm (effort_raisonnement,
-# valeurs low / high / max), llm-config.py l'applique là où un réglage existe.
-# Les dépôts et instances d'enquête ne sont PAS gérés ici, ils gardent leurs
-# propres réglages.
-#
-# Piège embedding : le modèle et la dimension d'embedding sont l'identité du
-# corpus mutualisé (versionnés dans RAG/env/.env.lightrag). Les changer
-# invalide les vecteurs du Qdrant : llm-config.py affiche alors la procédure
-# lightrag-rebuild-vdb à jouer après application, et le .env.lightrag modifié
-# se commite dans le dépôt.
+# Tout le reste se règle une seule fois dans le narragora-config.yaml du dépôt
+# officiel (~/.narragora/narragora/Hermes Agent/), appliqué par son
+# llm-config.py : le LLM de la stack, le profil Hermes, et toutes les
+# instances LightRAG du poste, déclarées en fin de fichier sous
+# instances_lightrag avec le nom de leur conteneur. L'instance LightRAG de
+# cette enquête ne se déclare donc pas ici.
 # =============================================================================
 
 providers:
   mistral:
     base_url: https://api.mistral.ai/v1
     key_env: MISTRAL_API_KEY
-    hermes:
-      nom: api-mistral-ai
-      api: https://api.mistral.ai/v1
-      default_model: zai-glm-5-3
   ollama-cloud:
     base_url: https://ollama.com/v1
     key_env: OLLAMA_API_KEY
-    hermes:
-      nom: ollama-cloud
-      default_model: deepseek-v4.1-flash:1017
   openrouter:
     base_url: https://openrouter.ai/api/v1
     key_env: OPENROUTER_API_KEY
-    hermes:
-      nom: openrouter
 
 # Fournisseur par défaut des blocs llm qui ne nomment pas le leur explicitement.
 provider_actif: ollama-cloud
 
 apps:
-  # Le LLM de la consolidation mémoire (variables HINDSIGHT_API_LLM_* du .env
-  # de la stack).
-  hindsight:
-    llm:
-      provider: ollama-cloud
-      model: deepseek-v4.1-flash:1017
-      effort_raisonnement: max
-
-  # L'instance LightRAG de la Documentation. Le chemin du dossier RAG/ se
-  # résout depuis LIGHTRAG_DOCUMENT du .env de la stack, jamais ici.
-  # L'identité du corpus (embedding) suit, les autres réglages de l'instance
-  # vivent dans RAG/env/.env.lightrag et ne se pilotent pas d'ici.
-  lightrag-documentation:
-    llm:
-      model: deepseek-v4.1-flash:1017   # réponse texte simple exigée en v1.5.8, vérifiée par appel réel (le raisonnement sort dans un champ à part)
-      effort_raisonnement: low   # l'extraction ne demande pas le raisonnement max
-    embedding:
-      provider: openrouter
-      model: mistralai/mistral-embed-2312
-      dim: 1024
-
   # Les outils ABox (individu.py), qui lisent ce fichier directement.
   outils-abox:
     llm:
       model: deepseek-v4.1-flash:1017
       effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max, le max boucle et rallonge les passes
-
-# Les profils Hermes du poste, pilotés par hermes config set au moment de
-# l'application (doctrine du bloc modèle, la clé atterrit dans le .env du
-# profil). Un seul profil s'y liste, il porte toutes les enquêtes.
-profils_hermes:
-  - nom: narragora
-    llm:
-      provider: ollama-cloud
-      model: deepseek-v4.1-flash:1017
-      effort_raisonnement: max
-
-# -----------------------------------------------------------------------------
-# BASCULE APPLIQUÉE : le chat suit ollama-cloud (provider_actif), l'embedding
-# suit OpenRouter (mistralai/mistral-embed-2312, dim 1024). L'appel réel
-# d'embedding répond 402 tant que les crédits OpenRouter ne sont pas chargés :
-# l'application a été faite avec --sans-verif, le rebuild des vecteurs
-# (lightrag-rebuild-vdb, cf. README du dossier RAG/) reste À JOUER après
-# chargement des crédits, puis le commit du .env.lightrag. Les dépôts
-# d'enquête (et le template narragora-enquete) restent hors du mécanisme :
-# leur épinglage embedding suit la bascule par arbitrage séparé du
-# mainteneur (le template est aligné à la main sur les mêmes valeurs).
-# -----------------------------------------------------------------------------

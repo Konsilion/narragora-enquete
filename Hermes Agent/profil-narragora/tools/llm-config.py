@@ -15,15 +15,16 @@ fournisseurs, endpoints et modèles LLM du dispositif. Le script :
      gestes de suite (force-recreate, rebuild des vecteurs si l'embedding a
      changé, commit du .env.lightrag versionné, commandes hermes des profils).
 
-Périmètre : le .env de la stack (Hindsight), le RAG/.env et le RAG/env/.env.lightrag
-de la Documentation (chemin résolu depuis LIGHTRAG_DOCUMENT du .env de la stack),
-les profils Hermes listés dans le YAML. Rien d'autre n'est lu ni écrit : les
-dépôts et instances d'enquête ne sont pas gérés.
+Périmètre : le .env de la stack (Hindsight), les .env privés et les
+.env.lightrag versionnés de toutes les instances LightRAG déclarées sous
+instances_lightrag (chemin retrouvé par le nom du conteneur dans le compose de
+la stack), les profils Hermes listés dans le YAML. Rien d'autre n'est lu ni
+écrit.
 
 Fichiers ciblés :
   ~/.narragora/.env                       HINDSIGHT_API_LLM_BASE_URL, HINDSIGHT_API_LLM_MODEL,
                                           HINDSIGHT_API_LLM_API_KEY, HINDSIGHT_API_LLM_REASONING_EFFORT
-  <RAG>/.env                             LLM_BINDING, LLM_BINDING_HOST, LLM_MODEL,
+  <RAG>/.env (instance)                   LLM_BINDING, LLM_BINDING_HOST, LLM_MODEL,
                                           LLM_BINDING_API_KEY, OPENAI_LLM_REASONING_EFFORT,
                                           EMBEDDING_BINDING_HOST, EMBEDDING_BINDING_API_KEY
   <RAG>/env/.env.lightrag (versionné)     EMBEDDING_MODEL, EMBEDDING_DIM,
@@ -57,6 +58,7 @@ except ImportError:
 DEFAUT_YAML = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "narragora-config.yaml"))
 DEFAUT_ENV_STACK = os.path.expanduser("~/.narragora/.env")
+DEFAUT_COMPOSE = os.path.expanduser("~/.narragora/docker-compose.yml")
 DEFAUT_ENV_HERMES = os.path.expanduser("~/.hermes/.env")
 DEFAUT_PROFILS = os.path.expanduser("~/.hermes/profiles")
 
@@ -281,6 +283,106 @@ def chemin_env_profil(nom):
 
 
 # --------------------------------------------------------------------------- #
+# Compose de la stack : retrouver une instance par son nom de conteneur
+# --------------------------------------------------------------------------- #
+def charger_compose(chemin):
+    if not os.path.isfile(chemin):
+        raise SystemExit("ERREUR : compose de la stack absent : %s" % chemin)
+    with open(chemin, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def charger_env_fichier(chemin):
+    """Toutes les variables d'un .env, pour l'interpolation du compose."""
+    valeurs = {}
+    if not os.path.isfile(chemin):
+        return valeurs
+    with open(chemin, encoding="utf-8") as f:
+        for ligne in f:
+            if ligne.lstrip().startswith("#"):
+                continue
+            m = re.match(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$", ligne)
+            if m:
+                valeurs[m.group(1)] = m.group(2).strip().strip("'\"")
+    return valeurs
+
+
+def interposer(texte, valeurs):
+    """Remplace ${VAR} et ${VAR:-defaut} (environment du poste, puis .env de la stack)."""
+    def remplacer(m):
+        nom, defaut = m.group(1), m.group(2)
+        valeur = os.environ.get(nom) or valeurs.get(nom)
+        return valeur if valeur else (defaut if defaut is not None else m.group(0))
+    return re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}", remplacer, str(texte))
+
+
+def nom_conteneur(projet, service, bloc):
+    """Nom du conteneur : container_name, sinon <projet>-<service>-1."""
+    if (bloc or {}).get("container_name"):
+        return (bloc or {})["container_name"]
+    return "%s-%s-1" % (projet, service)
+
+
+def resoudre_instance(chemin_compose, nom_conteneur_vise, valeurs_env):
+    """(service, .env prive, .env.lightrag versionne) de l'instance nommee."""
+    cfg = charger_compose(chemin_compose)
+    projet = cfg.get("name") or os.path.basename(
+        os.path.dirname(os.path.abspath(chemin_compose)))
+    services = cfg.get("services") or {}
+    trouves = [s for s, b in services.items()
+               if nom_conteneur(projet, s, b) == nom_conteneur_vise]
+    if not trouves:
+        raise SystemExit(
+            "ERREUR : aucun service du compose %s ne porte le conteneur %s "
+            "(le compose nomme <projet>-<service>-1, projet %s)."
+            % (chemin_compose, nom_conteneur_vise, projet))
+    if len(trouves) > 1:
+        raise SystemExit("ERREUR : plusieurs services portent le conteneur %s : %s."
+                         % (nom_conteneur_vise, ", ".join(sorted(trouves))))
+    service = trouves[0]
+    bloc = services[service] or {}
+    base = os.path.dirname(os.path.abspath(chemin_compose))
+
+    def absolu(chemin):
+        return chemin if os.path.isabs(chemin) else os.path.normpath(
+            os.path.join(base, chemin))
+
+    prive = None
+    for volume in bloc.get("volumes") or []:
+        if isinstance(volume, dict):
+            source, cible = volume.get("source"), volume.get("target")
+        else:
+            morceaux = str(volume).split(":")
+            if len(morceaux) < 2:
+                continue
+            source, cible = morceaux[0], morceaux[1]
+        source = interposer(source, valeurs_env) if source else source
+        cible = interposer(cible, valeurs_env) if cible else cible
+        if cible == "/app/.env" and source:
+            prive = absolu(source)
+    if not prive:
+        raise SystemExit("ERREUR : le service %s ne monte pas /app/.env, son .env "
+                         "prive reste introuvable." % service)
+
+    versionne = None
+    for entree in bloc.get("env_file") or []:
+        chemin = entree.get("path") if isinstance(entree, dict) else entree
+        if chemin:
+            chemin = interposer(str(chemin), valeurs_env)
+        if chemin and chemin.endswith("/env/.env.lightrag"):
+            versionne = absolu(chemin)
+    if not versionne:
+        raise SystemExit("ERREUR : le service %s ne declare pas son env_file "
+                         "env/.env.lightrag, l'identite du corpus reste "
+                         "introuvable." % service)
+    for chemin in (prive, versionne):
+        if not os.path.isfile(chemin):
+            raise SystemExit("ERREUR : fichier absent pour l'instance %s : %s"
+                             % (nom_conteneur_vise, chemin))
+    return service, prive, versionne
+
+
+# --------------------------------------------------------------------------- #
 # Corps
 # --------------------------------------------------------------------------- #
 def main():
@@ -293,6 +395,9 @@ def main():
     analyseur.add_argument("--yaml", default=DEFAUT_YAML, help="chemin du narragora-config.yaml")
     analyseur.add_argument("--env-stack", default=DEFAUT_ENV_STACK,
                            help="chemin du .env de la stack")
+    analyseur.add_argument("--compose", default=None,
+                           help="chemin du compose de la stack (defaut : docker-compose.yml "
+                                "a cote du .env de la stack)")
     args = analyseur.parse_args()
 
     cfg = charger_yaml(args.yaml)
@@ -307,20 +412,40 @@ def main():
 
     # --- résolution des blocs ---------------------------------------------- #
     blocs = {}
-    for nom_app, bloc in cfg["apps"].items():
-        if nom_app == "hindsight" and "llm" in (bloc or {}):
-            blocs["hindsight"] = provider_de(bloc["llm"], "hindsight")
-        if nom_app == "lightrag-documentation":
-            blocs["lightrag"] = provider_de(bloc["llm"], "lightrag-documentation")
-            blocs["lightrag-embedding"] = provider_de(bloc["embedding"], "lightrag-documentation.embedding")
+    if "llm" in (cfg["apps"].get("hindsight") or {}):
+        blocs["hindsight"] = provider_de(cfg["apps"]["hindsight"]["llm"], "hindsight")
+
+    compose = args.compose or os.path.join(
+        os.path.dirname(os.path.abspath(args.env_stack)), "docker-compose.yml")
+    valeurs_env = charger_env_fichier(args.env_stack)
+    instances = {}
+    for nom_instance, bloc in (cfg.get("instances_lightrag") or {}).items():
+        if "embedding" not in (bloc or {}):
+            continue
+        service, chemin_prive, chemin_versionne = resoudre_instance(
+            compose, nom_instance, valeurs_env)
+        instances[nom_instance] = {
+            "bloc": bloc,
+            "service": service,
+            "prive": chemin_prive,
+            "versionne": chemin_versionne,
+            "llm": provider_de(bloc["llm"], nom_instance),
+            "embedding": provider_de(bloc["embedding"], nom_instance + ".embedding"),
+        }
+    if not instances:
+        raise SystemExit("ERREUR : aucune instance LightRAG sous instances_lightrag "
+                         "dans %s." % args.yaml)
+
     profils = cfg.get("profils_hermes") or []
     for profil in profils:
         profil["_provider"] = provider_de(profil["llm"], "profil %s" % profil["nom"])
 
     # --- clés --------------------------------------------------------------- #
     cles = {}
-    for nom_provider in sorted({n for n, _ in blocs.values()} |
-                               {p["_provider"][0] for p in profils}):
+    fournisseurs = {n for n, _ in blocs.values()} | {p["_provider"][0] for p in profils}
+    for instance in instances.values():
+        fournisseurs |= {instance["llm"][0], instance["embedding"][0]}
+    for nom_provider in sorted(fournisseurs):
         provider_cfg = providers[nom_provider]
         repli = provider_cfg.get("key_env_repli") or []
         if isinstance(repli, str):
@@ -337,26 +462,36 @@ def main():
     if not args.sans_verif:
         p(SEPAR)
         p("Verifications fournisseurs (catalogue reel, puis appel reel)")
-        for contexte, (nom_provider, _) in sorted(blocs.items()):
-            provider = providers[nom_provider]
-            modele = (cfg["apps"]["hindsight"]["llm"]["model"] if contexte == "hindsight"
-                      else cfg["apps"]["lightrag-documentation"]["llm"]["model"])
-            if contexte.endswith("-embedding"):
-                emb = cfg["apps"]["lightrag-documentation"]["embedding"]
-                ok, message = verifier_embedding(provider["base_url"], cles[nom_provider],
-                                                 emb["model"], emb["dim"])
-                modele = emb["model"]
-            else:
-                ok, message = verifier_chat(provider["base_url"], cles[nom_provider], modele)
-            p("  %-24s %-14s %s : %s" % (contexte, nom_provider, modele,
+        if "hindsight" in blocs:
+            nom_provider, provider = blocs["hindsight"]
+            modele = cfg["apps"]["hindsight"]["llm"]["model"]
+            ok, message = verifier_chat(provider["base_url"], cles[nom_provider], modele)
+            p("  %-32s %-14s %s : %s" % ("hindsight", nom_provider, modele,
                                          message if ok else "ECHEC " + message))
             if not ok:
-                echecs.append((contexte, message))
+                echecs.append(("hindsight", message))
+        for nom_instance, instance in sorted(instances.items()):
+            nom_provider, provider = instance["llm"]
+            modele = instance["bloc"]["llm"]["model"]
+            ok, message = verifier_chat(provider["base_url"], cles[nom_provider], modele)
+            p("  %-32s %-14s %s : %s" % (nom_instance, nom_provider, modele,
+                                         message if ok else "ECHEC " + message))
+            if not ok:
+                echecs.append((nom_instance, message))
+            emb = instance["bloc"]["embedding"]
+            nom_provider, provider = instance["embedding"]
+            ok, message = verifier_embedding(provider["base_url"], cles[nom_provider],
+                                             emb["model"], emb["dim"])
+            p("  %-32s %-14s %s : %s" % (nom_instance + ".embedding", nom_provider,
+                                         emb["model"],
+                                         message if ok else "ECHEC " + message))
+            if not ok:
+                echecs.append((nom_instance + ".embedding", message))
         for profil in profils:
             nom_provider, provider = profil["_provider"]
             ok, message = verifier_chat(provider["base_url"], cles[nom_provider],
                                         profil["llm"]["model"])
-            p("  %-24s %-14s %s : %s" % ("profil " + profil["nom"], nom_provider,
+            p("  %-32s %-14s %s : %s" % ("profil " + profil["nom"], nom_provider,
                                          profil["llm"]["model"],
                                          message if ok else "ECHEC " + message))
             if not ok:
@@ -368,11 +503,7 @@ def main():
                              % len(echecs))
 
     # --- cibles ------------------------------------------------------------- #
-    rag_dir = lire_valeur_env(args.env_stack, "LIGHTRAG_DOCUMENT")
-    if not rag_dir or not os.path.isdir(rag_dir):
-        raise SystemExit("ERREUR : LIGHTRAG_DOCUMENT introuvable dans %s." % args.env_stack)
-
-    cibles = []  # (libelle, chemin, mises_a_jour, fichier_versionne)
+    cibles = []  # (libelle, chemin, mises_a_jour, fichier_versionne, service)
 
     nom_h, prov_h = blocs["hindsight"]
     llm_h = cfg["apps"]["hindsight"]["llm"]
@@ -383,35 +514,37 @@ def main():
     }
     if llm_h.get("effort_raisonnement"):
         majs_hindsight["HINDSIGHT_API_LLM_REASONING_EFFORT"] = llm_h["effort_raisonnement"]
-    cibles.append(("Hindsight (stack)", args.env_stack, majs_hindsight, False))
+    cibles.append(("Hindsight (stack)", args.env_stack, majs_hindsight, False, "hindsight"))
 
-    nom_l, prov_l = blocs["lightrag"]
-    llm_l = cfg["apps"]["lightrag-documentation"]["llm"]
-    majs_lightrag = {
-        "LLM_BINDING": "openai",
-        "LLM_BINDING_HOST": prov_l["base_url"],
-        "LLM_MODEL": llm_l["model"],
-        "LLM_BINDING_API_KEY": cles[nom_l],
-        "EMBEDDING_BINDING_HOST": providers[blocs["lightrag-embedding"][0]]["base_url"],
-        "EMBEDDING_BINDING_API_KEY": cles[blocs["lightrag-embedding"][0]],
-    }
-    if llm_l.get("effort_raisonnement"):
-        # Option de binding lue au boot par LightRAG (nomenclature OPENAI_LLM_<CHAMP>).
-        majs_lightrag["OPENAI_LLM_REASONING_EFFORT"] = llm_l["effort_raisonnement"]
-    cibles.append(("LightRAG Documentation (prive)", os.path.join(rag_dir, ".env"),
-                   majs_lightrag, False))
+    for nom_instance, instance in sorted(instances.items()):
+        nom_l, prov_l = instance["llm"]
+        llm_l = instance["bloc"]["llm"]
+        majs_instance = {
+            "LLM_BINDING": "openai",
+            "LLM_BINDING_HOST": prov_l["base_url"],
+            "LLM_MODEL": llm_l["model"],
+            "LLM_BINDING_API_KEY": cles[nom_l],
+            "EMBEDDING_BINDING_HOST": providers[instance["embedding"][0]]["base_url"],
+            "EMBEDDING_BINDING_API_KEY": cles[instance["embedding"][0]],
+        }
+        if llm_l.get("effort_raisonnement"):
+            # Option de binding lue au boot par LightRAG (nomenclature OPENAI_LLM_<CHAMP>).
+            majs_instance["OPENAI_LLM_REASONING_EFFORT"] = llm_l["effort_raisonnement"]
+        cibles.append(("LightRAG %s (prive)" % nom_instance, instance["prive"],
+                       majs_instance, False, instance["service"]))
 
-    emb = cfg["apps"]["lightrag-documentation"]["embedding"]
-    cibles.append(("LightRAG Documentation (versionne, identite du corpus)",
-                   os.path.join(rag_dir, "env", ".env.lightrag"),
-                   {"EMBEDDING_MODEL": emb["model"], "EMBEDDING_DIM": str(emb["dim"]),
-                    "EMBEDDING_USE_BASE64": "false"}, True))  # Mistral comme OpenRouter renvoient des floats
+        emb = instance["bloc"]["embedding"]
+        cibles.append(("LightRAG %s (versionne, identite du corpus)" % nom_instance,
+                       instance["versionne"],
+                       {"EMBEDDING_MODEL": emb["model"], "EMBEDDING_DIM": str(emb["dim"]),
+                        "EMBEDDING_USE_BASE64": "false"}, True,  # Mistral comme OpenRouter renvoient des floats
+                       instance["service"]))
 
     # --- dry-run / application ---------------------------------------------- #
     p(SEPAR)
     p("Mode : %s (YAML : %s)" % ("application" if args.apply else "dry-run", args.yaml))
     changes = {}
-    for libelle, chemin, majs, versionne in cibles:
+    for libelle, chemin, majs, versionne, _service in cibles:
         ecarts = diff_env(chemin, majs)
         afficher_ecarts(chemin, ecarts)
         if versionne and ecarts:
@@ -449,15 +582,21 @@ def main():
     if args.apply:
         p(SEPAR)
         p("Gestes de suite (a jouer maintenant) :")
-        if changes.get("Hindsight (stack)"):
-            p("  docker compose up -d hindsight --force-recreate")
-        if changes.get("LightRAG Documentation (prive)") or \
-                changes.get("LightRAG Documentation (versionne, identite du corpus)"):
-            p("  docker compose up -d lightrag --force-recreate")
-        if changes.get("LightRAG Documentation (versionne, identite du corpus)"):
-            p("  - stopper lightrag, puis lightrag-rebuild-vdb en conteneur jetable")
-            p("    (recette : page Docker compose de la documentation)")
-            p("  - committer le .env.lightrag modifie dans le depot officiel")
+        services, rebuilds = [], []
+        for libelle, chemin, majs, versionne, service in cibles:
+            if not changes.get(libelle):
+                continue
+            if service and service not in services:
+                services.append(service)
+            if versionne and chemin not in rebuilds:
+                rebuilds.append(chemin)
+        for service in services:
+            p("  docker compose -f %s up -d %s --force-recreate" % (compose, service))
+        for chemin in rebuilds:
+            p("  - stopper l'instance, puis lightrag-rebuild-vdb en conteneur jetable")
+            p("    (dossier %s, recette : README du dossier RAG/)"
+              % os.path.dirname(os.path.dirname(chemin)))
+            p("  - committer %s dans le depot qui le porte" % chemin)
         p("  - les profils Hermes rechargent leur modele a la session suivante")
 
     if echecs:
