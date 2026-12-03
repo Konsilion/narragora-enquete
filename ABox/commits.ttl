@@ -33,7 +33,7 @@ git:hash a owl:DatatypeProperty ;
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
     rdfs:label "Depot Git de la documentation Narragora"@fr ;
-    rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-03."@fr .
+    rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-04."@fr .
 
 # ---------------------------------------------------------------------------
 # Acteurs (E39)
@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (41), synchronisés depuis git log
+# Commits (53), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -496,4 +496,136 @@ nar:commitd912df61657f a git:Commit ;
 nar:ts-commitd912df61657f a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-03T12:41:23+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-03T12:41:23+01:00"^^xsd:dateTime .
+
+nar:commit64bc38c5cd8a a git:Commit ;
+    rdfs:label "ABox : commits.ttl régénéré"@fr ;
+    git:hash "64bc38c5cd8a3684cb521c1702f0f59e3addb073"^^xsd:string ;
+    crm:P3_has_note "ABox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit64bc38c5cd8a ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit64bc38c5cd8a a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T12:42:13+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T12:42:13+01:00"^^xsd:dateTime .
+
+nar:commit673cb744c265 a git:Commit ;
+    rdfs:label "Bascule LLM alignée sur le dépôt officiel : narragora-config.yaml (provider_acti"@fr ;
+    git:hash "673cb744c265df561b19091312ac231c47d08210"^^xsd:string ;
+    crm:P3_has_note "Bascule LLM alignée sur le dépôt officiel : narragora-config.yaml (provider_actif ollama-cloud, glm-5.3-flash pour LightRAG et outils ABox, embedding OpenRouter mistralai/mistral-embed-2312), identité du corpus mistralai/mistral-embed-2312 dans env/.env.lightrag, .env.example et README recâblés sur openrouter.ai"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit673cb744c265 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit673cb744c265 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T12:52:04+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T12:52:04+01:00"^^xsd:dateTime .
+
+nar:commit9f00c9a722e6 a git:Commit ;
+    rdfs:label "miroir : lien de la page Enquête focus recâblé dans le README du miroir, jonctio"@fr ;
+    git:hash "9f00c9a722e697ba05a760b1a261f65ccbe75224"^^xsd:string ;
+    crm:P3_has_note "miroir : lien de la page Enquête focus recâblé dans le README du miroir, jonction avec le dépôt officiel (commit c7d0ee6)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit9f00c9a722e6 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit9f00c9a722e6 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T15:57:28+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T15:57:28+01:00"^^xsd:dateTime .
+
+nar:commit7eade2a51187 a git:Commit ;
+    rdfs:label "miroir : jonction intégrale avec le dépôt officiel (commit précédent) — skill Gé"@fr ;
+    git:hash "7eade2a511877891fcc7658cbbab755aac71fe8e"^^xsd:string ;
+    crm:P3_has_note "miroir : jonction intégrale avec le dépôt officiel (commit précédent) — skill Gérer la stack dans la distribution, copies de narragora-lightrag et narragora-hindsight retirées du miroir, recâblages recopiés"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit7eade2a51187 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit7eade2a51187 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T16:13:28+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T16:13:28+01:00"^^xsd:dateTime .
+
+nar:commita8982b7a2e4a a git:Commit ;
+    rdfs:label "miroir : jonction avec le dépôt officiel (commit 5ab6618) — renvois inter-skills"@fr ;
+    git:hash "a8982b7a2e4a49625ffa8e4fcc4638dfc8c1d524"^^xsd:string ;
+    crm:P3_has_note "miroir : jonction avec le dépôt officiel (commit 5ab6618) — renvois inter-skills en chemins du dépôt entre backticks (enquete-kumu, audit-documentation)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commita8982b7a2e4a ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commita8982b7a2e4a a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T16:16:13+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T16:16:13+01:00"^^xsd:dateTime .
+
+nar:commit94dbfa631571 a git:Commit ;
+    rdfs:label "miroir : « profil commun » devient « profil Narragora », jonction avec le dépôt "@fr ;
+    git:hash "94dbfa631571b2d4e9fcce4c28237ca515c8bf38"^^xsd:string ;
+    crm:P3_has_note "miroir : « profil commun » devient « profil Narragora », jonction avec le dépôt officiel"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit94dbfa631571 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit94dbfa631571 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T16:34:12+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T16:34:12+01:00"^^xsd:dateTime .
+
+nar:commit0e95f0d03d5d a git:Commit ;
+    rdfs:label "jonction : narragora-docs et narragora-git passent dans la distribution, audit-d"@fr ;
+    git:hash "0e95f0d03d5db49363f57aef4b5a7003a3bf0836"^^xsd:string ;
+    crm:P3_has_note "jonction : narragora-docs et narragora-git passent dans la distribution, audit-documentation reste dans enquete, le miroir se réduit aux outils (officiel e47a183)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit0e95f0d03d5d ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit0e95f0d03d5d a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T16:46:38+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T16:46:38+01:00"^^xsd:dateTime .
+
+nar:commitcea7b559688d a git:Commit ;
+    rdfs:label "miroir : doctrine un seul profil Narragora (officiel cc632b1)"@fr ;
+    git:hash "cea7b559688d93974647ba87d9b1d007796faf25"^^xsd:string ;
+    crm:P3_has_note "miroir : doctrine un seul profil Narragora (officiel cc632b1)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitcea7b559688d ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitcea7b559688d a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T17:12:38+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T17:12:38+01:00"^^xsd:dateTime .
+
+nar:commite30c1f5d839f a git:Commit ;
+    rdfs:label "miroir : l'effort de raisonnement se déclare par bloc llm (officiel 0483e7f)"@fr ;
+    git:hash "e30c1f5d839fbfbce03bbf203b45cb9431da1bf7"^^xsd:string ;
+    crm:P3_has_note "miroir : l'effort de raisonnement se déclare par bloc llm (officiel 0483e7f)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commite30c1f5d839f ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commite30c1f5d839f a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T23:46:53+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T23:46:53+01:00"^^xsd:dateTime .
+
+nar:commit291a97b49966 a git:Commit ;
+    rdfs:label "configuration : le template ne porte plus les instances LightRAG, réservées au f"@fr ;
+    git:hash "291a97b49966d942ab7154f95448b7d80896499e"^^xsd:string ;
+    crm:P3_has_note "configuration : le template ne porte plus les instances LightRAG, réservées au fichier du dépôt officiel (officiel d6696bf)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit291a97b49966 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit291a97b49966 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T23:51:56+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T23:51:56+01:00"^^xsd:dateTime .
+
+nar:commitf50bfaf738ac a git:Commit ;
+    rdfs:label "RAG : le corpus se versionne, les caches restent locaux (officiel dd44ba6)"@fr ;
+    git:hash "f50bfaf738aca4a763a73b319ff8c0c9625b5a1b"^^xsd:string ;
+    crm:P3_has_note "RAG : le corpus se versionne, les caches restent locaux (officiel dd44ba6)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitf50bfaf738ac ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitf50bfaf738ac a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T00:21:02+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T00:21:02+01:00"^^xsd:dateTime .
+
+nar:commit36e145757d7c a git:Commit ;
+    rdfs:label "miroir : réglages llm et llm-config.py alignés sur l'officiel (officiel 5a0d5eb)"@fr ;
+    git:hash "36e145757d7c25ad874f2ce227cecf327366b03f"^^xsd:string ;
+    crm:P3_has_note "miroir : réglages llm et llm-config.py alignés sur l'officiel (officiel 5a0d5eb)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit36e145757d7c ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit36e145757d7c a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T00:32:09+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T00:32:09+01:00"^^xsd:dateTime .
 
