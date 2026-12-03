@@ -39,7 +39,7 @@ python3 skills/synchronisation-rag/scripts/miroir.py sync --port <port>
 
 4. Committer l'état du corpus et du registre (`git add "Bases de connaissance/Bibliotheque/RAG/"`), puis pousser par le gestuel authentifié de la skill Git du profil (le dépôt est privé, le push nu échoue). Le corpus versionné est la base partagée, la communauté hérite de l'index sans repayer l'extraction LLM. Le professionnel décide des moments de commit et de push, l'agent rend compte.
 
-5. Si le pull a amené du corpus, les vecteurs du poste sont à reconstruire par l'outil officiel `lightrag-rebuild-vdb` (service LightRAG arrêté, le gestuel vit dans le `README.md` du dossier `Bibliotheque/RAG/`). L'arrêt et la relance du service relèvent de la gestion de la stack du poste, propre au profil, le détail vit dans la skill Initialiser l'enquête.
+5. Si le pull a amené du corpus, les vecteurs du poste sont à reconstruire par l'outil officiel `lightrag-rebuild-vdb` (service LightRAG arrêté, le gestuel vit dans le `README.md` du dossier `Bibliotheque/RAG/`). L'arrêt et la relance du service relèvent de la gestion de la stack du poste, propre au profil, le détail vit dans la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`).
 
 6. En cas de conflit d'ingestion (deux membres ont importé en parallèle), le merge de l'index ne se fait pas proprement, c'est permis. L'état qui n'a pas été retenu au merge se réimporte depuis ses sources, la reconstruction des vecteurs suit le merge.
 

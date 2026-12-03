@@ -5,7 +5,7 @@ description: "Use when chercher ou retenir les souvenirs du profil."
 
 # Utiliser Hindsight
 
-Skill du domaine mémoire, commune aux profils de Narragora. Elle porte l'usage de la mémoire long terme du profil qui l'appelle, sa banque mémoire dans le serveur Hindsight du poste. Le service vit dans la stack du poste, que le profil crée à l'initialisation si elle est absente.
+Skill du domaine mémoire, commune aux profils de Narragora. Elle porte l'usage de la mémoire long terme du profil qui l'appelle, sa banque mémoire dans le serveur Hindsight du poste. Le service vit dans la stack du poste, que le profil crée par la skill Gérer la stack si elle est absente.
 
 ## Ce que fait l'agent
 
@@ -15,7 +15,7 @@ Skill du domaine mémoire, commune aux profils de Narragora. Elle porte l'usage 
 
 ## La procédure mémoire
 
-1. Vérifier le service avant de s'en servir, Hindsight écoute en local sur le port retenu au déploiement, 8888 par défaut (le serveur tourne en Docker dans la stack du poste, créée à l'initialisation si elle est absente) :
+1. Vérifier le service avant de s'en servir, Hindsight écoute en local sur le port retenu au déploiement, 8888 par défaut (le serveur tourne en Docker dans la stack du poste, créée par la skill Gérer la stack si elle est absente) :
 
 ```bash
 curl -s http://localhost:8888/health

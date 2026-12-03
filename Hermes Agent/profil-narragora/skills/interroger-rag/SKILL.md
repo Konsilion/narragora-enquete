@@ -9,7 +9,7 @@ Skill du domaine LightRAG, commune aux profils de Narragora. Elle porte l'interr
 
 ## Ce que fait l'agent
 
-1. Il interroge l'instance LightRAG du profil, sur le port de son instance (9621 pour la Documentation, le port attribué à la création pour une enquête). Le service tourne en Docker, dans la stack du poste (créée à l'initialisation si elle est absente).
+1. Il interroge l'instance LightRAG du profil, sur le port de son instance (9621 pour la Documentation, le port attribué à la création pour une enquête). Le service tourne en Docker, dans la stack du poste (créée par la skill Gérer la stack si elle est absente).
 2. La synchronisation du corpus est un acte à la demande, jamais automatique, elle est portée par la skill `synchronisation-rag`, appelée depuis celle-ci.
 
 ## La procédure d'interrogation

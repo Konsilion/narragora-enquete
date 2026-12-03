@@ -17,7 +17,7 @@ Skill du domaine initialisation du profil. Elle porte la première session de l'
 ## La procédure
 
 1. Actualiser le contexte du dépôt par un `git pull`, aucun travail ne part d'un état périmé.
-2. **Vérifier la stack du poste.** Le profil est auto-porteur, il vérifie si les conteneurs nécessaires existent déjà (Qdrant, Hindsight, LightRAG, réseau commun), les crée s'ils sont absents, s'y connecte s'ils sont présents. Plusieurs enquêtes simultanées partagent la même stack, nommée narragora-stack. Le gestuel complet vit dans la documentation Narragora, section Services locaux, page La stack Narragora.
+2. **Vérifier la stack du poste.** Le profil est auto-porteur, il vérifie si les conteneurs nécessaires existent déjà (Qdrant, Hindsight, LightRAG, réseau commun), les crée s'ils sont absents, s'y connecte s'ils sont présents. Plusieurs enquêtes simultanées partagent la même stack, nommée `narragora`. La mécanique vit dans la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`), le gestuel complet dans la documentation Narragora, section Hermes Agent, page Gérer la stack.
 3. Lire le `README.md` du dépôt : une fiche déjà validée signe une enquête déjà initialisée, l'initialisation ne se rejoue pas. Une fiche vide ou incomplète appelle son écriture avec l'enquêteur.
 4. Écrire la fiche avec l'enquêteur, la faire valider, la committer : une saisie est un commit.
 5. Brancher la bibliothèque Zotero de groupe : clé API et identifiant du groupe dans le `.env` du profil, valeurs jamais affichées.
@@ -33,7 +33,7 @@ Skill du domaine initialisation du profil. Elle porte la première session de l'
 - Le dossier `Hermes Agent/enquete/` du dépôt porte les documents libres de l'équipe de l'enquête, hors standard Narragora. Les lire au début de la session s'il s'en trouve.
 
 - L'initialisation précède la première vague : la stratégie d'enquête (étape 0) démarre une fois la fiche validée et les services branchés.
-- La création de l'enquête — le dépôt, l'instance LightRAG, la banque mémoire — appartient au profil lui-même : le profil installé au nom de l'enquête gère la stack du poste, crée ou rejoint son dépôt, déploie son instance, branche sa mémoire.
+- La création de l'enquête — le dépôt, l'instance LightRAG, la banque mémoire — appartient au profil lui-même : le profil installé au nom de l'enquête crée ou rejoint son dépôt, déploie son instance, branche sa mémoire. L'orchestration vit dans la skill Gérer les profils (`Hermes Agent/profil-narragora/skills/gerer-les-profils/SKILL.md`), la mécanique de la stack, de l'instance et de la banque dans la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`).
 - Une clé absente ou refusée ne se contourne pas : le service correspondant reste non branché et le point remonte à l'enquêteur.
 - Seuls les dossiers `TBox/`, `ABox/` et `Bases de connaissance/Bibliotheque/` du dépôt sont propres au dispositif, le sous-dossier `Bibliotheque/RAG/` de l'enquête compris, le dossier `Bases de connaissance/Documentation/`, scaffold Zensical embarqué par le template, appartient à l'enquête, les dossiers `Hermes Agent/` aussi, le reste du dépôt aussi. Le dossier `Bases de connaissance/Bibliotheque/` porte la logique du lien et le gabarit `vague-template/`, aucune information d'état de la bibliothèque.
 - Les vagues ne se consignent pas dans la fiche, elles se lisent dans leurs traces : commits, corpus, narrations, `individus.ttl`, `commits.ttl`.

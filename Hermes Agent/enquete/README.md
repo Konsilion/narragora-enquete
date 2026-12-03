@@ -7,8 +7,7 @@ Le dossier `Hermes Agent/enquete/` est la zone libre du dépôt officiel Narrago
 - `skills/narragora-docs` : l'écriture et la vérification des pages du site de documentation.
 - `skills/audit-documentation` : l'audit de cohérence complet de la documentation.
 - `skills/narragora-git` : le travail sur le dépôt officiel et la pile ontologique.
-- `skills/narragora-lightrag` : le déploiement et la gestion de la stack Docker du poste.
-- `skills/narragora-hindsight` : le déploiement et la gestion du service Hindsight.
+- Le déploiement et la gestion de la stack Docker du poste vivent désormais dans la distribution : skill `gerer-la-stack` (`Hermes Agent/profil-narragora/skills/gerer-la-stack/`).
 
 Les outils de maintenance vivent dans `tools/` : `recenser-commits.py` (ABox d'introspection), `ttl_to_graph_multi.py` (graphe du pont), `controler-derive-profil.py` (contrôle de dérive des profils installés).
 

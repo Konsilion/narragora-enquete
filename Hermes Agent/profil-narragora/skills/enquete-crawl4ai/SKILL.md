@@ -12,7 +12,7 @@ metadata:
 
 # Crawler le web avec Crawl4AI
 
-Skill du domaine collecte du profil. Elle porte l'usage du serveur Crawl4AI du poste pour ramener les inscriptions depuis les URLs identifiées à la stratégie. Elle est appelée par la skill Conduire la vague d'enquête à l'étape de collecte, elle ne se substitue pas à elle. Le service appartient à la stack du poste, que le profil crée à l'initialisation si elle est absente.
+Skill du domaine collecte du profil. Elle porte l'usage du serveur Crawl4AI du poste pour ramener les inscriptions depuis les URLs identifiées à la stratégie. Elle est appelée par la skill Conduire la vague d'enquête à l'étape de collecte, elle ne se substitue pas à elle. Le service appartient à la stack du poste, que le profil crée par la skill Gérer la stack si elle est absente.
 
 ## Ce que fait l'agent
 
@@ -24,7 +24,7 @@ Le crawl n'est jamais automatique : il ne démarre qu'à l'ordre explicite de l'
 
 ## Le serveur du poste
 
-Le service est déjà déployé sur le poste à l'installation, rien à installer, rien à déployer. Le service vit dans la stack du poste, que le profil crée à l'initialisation si elle est absente, il interroge l'API locale du service, écoute en local sur le port 11235 :
+Le service est déjà déployé sur le poste à l'installation, rien à installer, rien à déployer. Le service vit dans la stack du poste, que le profil crée par la skill Gérer la stack si elle est absente, il interroge l'API locale du service, écoute en local sur le port 11235 :
 
 ```bash
 curl -s http://localhost:11235/health
@@ -88,7 +88,7 @@ La page de départ compte pour la profondeur 0 (avec `max_depth: 2`, le crawl ra
 
 - La skill ramène du contenu, elle ne décide pas de la collecte. Les URLs, les graines et la profondeur relèvent du fichier de cadrage, tout écart constaté se signale à l'enquêteur avant de crawler.
 - Le tri, le typage et le dépôt des inscriptions appartiennent à la skill Conduire la vague d'enquête.
-- La gestion du service (déploiement, jeton, plafond de profondeur) relève de la stack du poste, gérée par le profil (skill Initialiser l'enquête), le détail vit dans la documentation Narragora, section Services locaux, page Crawl4AI.
+- La gestion du service (déploiement, jeton, plafond de profondeur) relève de la stack du poste, gérée par le profil (skill Gérer la stack, `Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`), le détail vit dans la documentation Narragora, section Hermes Agent, page Gérer la stack.
 
 ## Le rôle de l'enquêteur
 

@@ -21,12 +21,12 @@ Tout geste de cette skill se fonde sur les commandes réelles lues de leur `--he
 
 La référence complète vit dans la référence de création ([references/creer-enquete.md](references/creer-enquete.md)) — la suivre pas à pas. Vue d'ensemble :
 
-1. Vérifier la stack du poste (Qdrant, réseau `narragora_commun`), la créer si elle est absente, s'y connecter si elle est présente.
+1. Vérifier la stack du poste (Qdrant, réseau `narragora_commun`), la créer si elle est absente, s'y connecter si elle est présente. La mécanique vit dans la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`).
 2. Installer le profil depuis la distribution `profil-narragora` du dépôt (`hermes profile install … --name <nom-enquete> -y`, avec `CRAWL4AI_API_TOKEN` exporté).
 3. Appliquer le bloc modèle du poste, le `clarify_timeout` illimité, assembler le `.env` du profil, semer la mémoire.
 4. Créer ou rejoindre le dépôt (askpass pour le privé), fixer le `terminal.cwd` sur le clone dans `~/.narragora/<nom-enquete>/`.
-5. Déployer l'instance LightRAG profilée (bloc compose, port attribué, health check).
-6. Créer et brancher la banque mémoire `hermes-<nom-enquete>` (trois gestes : plugin, config, `config.json`).
+5. Déployer l'instance LightRAG profilée (bloc compose, port attribué, health check). La mécanique vit dans la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`).
+6. Créer et brancher la banque mémoire `hermes-<nom-enquete>` (trois gestes : plugin, config, `config.json`). La mécanique vit dans la référence hindsight de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/hindsight.md`).
 7. Vérifier par un tour réel du profil, lancé depuis un dossier neutre.
 
 ## La procédure de mise à jour
@@ -41,17 +41,17 @@ La référence complète vit dans la référence de création ([references/creer
 
 1. Renommer le profil : `hermes profile rename <ancien-nom> <nouveau-nom>`.
 2. Recâbler le dossier de travail : `hermes -p <nouveau-nom> config set terminal.cwd /home/<utilisateur>/.narragora/<nouveau-nom>/` — le dépôt local se déplace (`mv ~/.narragora/<ancien/ ~/.narragora/<nouveau/`), et le dépôt distant porte le nom de l'enquête, son renommage se décide avec le professionnel.
-3. Recâbler l'instance LightRAG : nom du service, `profiles:`, montage bind et `env_file` dans le compose racine, port inchangé ou réattribué.
-4. Recâbler la banque mémoire : la banque `hermes-<ancien-nom>` se renomme par l'upsert `PUT /v1/default/banks/hermes-<nouveau-nom>` (les verbes se lisent dans le `openapi.json` du serveur), puis rebranchement du `hindsight/config.json` du profil, et seulement alors suppression `DELETE /v1/default/banks/hermes-<ancien-nom>` — l'ordre inverse perd la mémoire du profil.
+3. Recâbler l'instance LightRAG : nom du service, `profiles:`, montage bind et `env_file` dans le compose racine, port inchangé ou réattribué. Le bloc profilé suit la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`).
+4. Recâbler la banque mémoire : la banque `hermes-<ancien-nom>` se renomme par l'upsert `PUT /v1/default/banks/hermes-<nouveau-nom>` (les verbes se lisent dans le `openapi.json` du serveur), puis rebranchement du `hindsight/config.json` du profil, et seulement alors suppression `DELETE /v1/default/banks/hermes-<ancien-nom>` — l'ordre inverse perd la mémoire du profil. Le gestuel des banques suit la référence hindsight de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/hindsight.md`).
 5. Recâbler le `.env` du `Bibliotheque/RAG/` du dépôt : `WORKSPACE=enquete-<nouveau-nom>`.
 6. Vérifier : tour réel du profil depuis un dossier neutre, health de l'instance, stats de la banque.
 
 ## La procédure de fermeture
 
 1. Recevoir l'ordre du professionnel, jamais fermer de sa propre initiative. S'assurer que le dépôt local est propre et poussé (les vagues non poussées se signalent, elles ne se ferment pas par-dessus).
-2. Arrêter l'instance : `docker compose -f ~/.narragora/docker-compose.yml --profile <nom-enquete> stop` (le service profilé s'éteint, le compose racine continue).
-3. Retirer le bloc service du compose racine (`--profile` retiré aussi, un bloc orphelin casse le fichier).
-4. Supprimer la banque mémoire : `DELETE /v1/default/banks/hermes-<nom-enquete>` sur le serveur du poste, vérifier son absence dans `GET /v1/default/banks`.
+2. Arrêter l'instance : `docker compose -f ~/.narragora/docker-compose.yml --profile <nom-enquete> stop` (le service profilé s'éteint, le compose racine continue). La mécanique du service profilé vit dans la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`).
+3. Retirer le bloc service du compose racine (`--profile` retiré aussi, un bloc orphelin casse le fichier) — le gabarit du bloc vit dans la même référence lightrag.
+4. Supprimer la banque mémoire : `DELETE /v1/default/banks/hermes-<nom-enquete>` sur le serveur du poste, vérifier son absence dans `GET /v1/default/banks`. La mécanique des banques vit dans la référence hindsight de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/hindsight.md`).
 5. Supprimer le profil : `hermes profile delete <nom-enquete> -y`. La purge de l'identité de session s'effectue par `hermes profile purge-identity <nom-enquete>` si la sortie le demande.
 6. Le dépôt local dans `~/.narragora/<nom-enquete>/` reste en place : il appartient à l'enquête, la fermeture du profil ne détruit pas ses données. Son sort (archivage, conservation, suppression) revient au professionnel.
 7. Rendre compte : instance arrêtée et bloc retiré, banque supprimée, profil supprimé, dépôt conservé.

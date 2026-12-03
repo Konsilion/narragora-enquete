@@ -2,7 +2,7 @@
 
 Le profil narragora est le compagnon d'enquête de Narragora, le profil commun à toutes les enquêtes. Un profil installé correspond à une enquête, son dossier de travail est le dépôt Git de l'enquête, créé depuis le template officiel des enquêtes et cloné dans `~/.narragora/<nom-enquete>/`. Il conduit la vague d'enquête de bout en bout, de la stratégie au graphe Kumu, étapes 0 à 6, et exploite sa mémoire long terme Hindsight (port retenu au déploiement, 8888 par défaut).
 
-Le profil est auto-porteur. À l'initialisation d'une enquête, il vérifie si les conteneurs nécessaires existent déjà (Qdrant, Hindsight, LightRAG, réseau commun), les crée s'ils sont absents, s'y connecte s'ils sont présents. Plusieurs enquêtes simultanées partagent la même stack, nommée narragora-stack.
+Le profil est auto-porteur. À l'initialisation d'une enquête, il vérifie si les conteneurs nécessaires existent déjà (Qdrant, Hindsight, LightRAG, réseau commun), les crée s'ils sont absents, s'y connecte s'ils sont présents. Plusieurs enquêtes simultanées partagent la même stack, nommée `narragora`.
 
 ## Installation
 
