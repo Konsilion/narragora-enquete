@@ -5,7 +5,7 @@ description: "Use when auditer la cohérence de la documentation de Narragora."
 
 # Auditer la documentation
 
-Skill du domaine audit, propre au miroir de maintenance du dépôt officiel. Elle porte l'audit complet de cohérence de la documentation, conduit par sous-agents en lecture seule dont chaque constat se re-vérifie puis se corrige depuis la session principale. Elle ne porte pas le chantier d'écriture ordinaire (skill narragora-docs) ni les passes grep systématiques, dont le gestuel vit dans la référence balayage de la skill narragora-docs (`Hermes Agent/enquete/skills/narragora-docs/references/balayage-coherence.md`), elle porte le tour d'audit complet et son protocole de preuve.
+Skill du domaine audit, propre à la zone libre du dépôt officiel, portée pour l'audit de cohérence de la documentation. Elle porte l'audit complet de cohérence de la documentation, conduit par sous-agents en lecture seule dont chaque constat se re-vérifie puis se corrige depuis la session principale. Elle ne porte pas le chantier d'écriture ordinaire (skill narragora-docs) ni les passes grep systématiques, dont le gestuel vit dans la référence balayage de la skill narragora-docs (`Hermes Agent/profil-narragora/skills/narragora-docs/references/balayage-coherence.md`), elle porte le tour d'audit complet et son protocole de preuve.
 
 ## Ce que fait l'agent
 

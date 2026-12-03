@@ -23,7 +23,7 @@ Gestuel :
 3. `GET /groups/<id>/items/<key>` — le détail d'une note, son contenu HTML vit dans `data.note`.
 4. `GET /groups/<id>/items/<key>/children` — les notes enfants et pièces jointes d'un item.
 
-En-têtes requis : `Zotero-API-Key` et `Zotero-API-Version: 3`. Toute écriture par l'API est un acte d'enquête, pas de template : la lecture seule suffit à la généralisation, une écriture dans la bibliothèque d'une enquête depuis le miroir de maintenance ne se fait jamais.
+En-têtes requis : `Zotero-API-Key` et `Zotero-API-Version: 3`. Toute écriture par l'API est un acte d'enquête, pas de template : la lecture seule suffit à la généralisation, une écriture dans la bibliothèque d'une enquête depuis le dépôt officiel ne se fait jamais.
 
 ## Intégrer la doctrine dans la même passe
 

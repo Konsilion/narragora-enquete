@@ -5,7 +5,7 @@ description: "Use when écrire ou vérifier la documentation de Narragora."
 
 # Maintenir la documentation
 
-Skill du domaine documentation, propre au miroir de maintenance du dépôt officiel. Elle porte l'écriture, la retouche et la vérification des pages du site de documentation de Narragora.
+Skill du domaine documentation, propre à la distribution du profil Narragora, portée pour la maintenance du dépôt officiel. Elle porte l'écriture, la retouche et la vérification des pages du site de documentation de Narragora.
 
 ## Ce que fait l'agent
 

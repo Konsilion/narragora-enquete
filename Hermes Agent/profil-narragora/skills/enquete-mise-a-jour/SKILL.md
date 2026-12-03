@@ -34,7 +34,7 @@ git -C ~/.narragora/narragora pull
 3. Contrôler la dérive du profil avant tout rafraîchissement, la commande compare la copie installée à sa source :
 
 ```bash
-python3 ~/.narragora/narragora/"Hermes Agent/enquete/tools/controler-derive-profil.py" <nom-enquete>
+python3 ~/.narragora/narragora/"Hermes Agent/profil-narragora/tools/controler-derive-profil.py" <nom-enquete>
 ```
 
 Une dérive détectée arrête la procédure et se signale à l'enquêteur, il la trie avec l'équipe (reversement vers la source ou suppression de la copie). Une copie strictement en retard sur la source n'est pas une dérive à trancher, l'update l'absorbe.
