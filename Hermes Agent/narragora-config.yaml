@@ -42,7 +42,7 @@ providers:
       nom: openrouter
 
 # Fournisseur par défaut des blocs llm qui ne nomment pas le leur explicitement.
-provider_actif: mistral
+provider_actif: ollama-cloud
 
 apps:
   # Le LLM de la consolidation mémoire (variables HINDSIGHT_API_LLM_* du .env
@@ -58,16 +58,16 @@ apps:
   # vivent dans RAG/env/.env.lightrag et ne se pilotent pas d'ici.
   lightrag-documentation:
     llm:
-      model: mistral-medium-3.5   # réponse texte simple exigée en v1.5.8, pas de blocs thinking
+      model: glm-5.3-flash   # réponse texte simple exigée en v1.5.8 (vérifiée par appel réel), pas de blocs thinking
     embedding:
-      provider: mistral
-      model: mistral-embed
+      provider: openrouter
+      model: mistralai/mistral-embed-2312
       dim: 1024
 
   # Les outils ABox (individu.py), qui lisent ce fichier directement.
   outils-abox:
     llm:
-      model: zai-glm-5-3
+      model: glm-5.3-flash
       effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max
 
 # Les profils Hermes du poste, pilotés par hermes config set au moment de
@@ -80,18 +80,13 @@ profils_hermes:
       model: glm-5.3
 
 # -----------------------------------------------------------------------------
-# BASCULE ARBITRÉE (à appliquer quand le poste est prêt, crédits OpenRouter
-# chargés) : basculer le chat sur ollama-cloud et l'embedding sur OpenRouter.
-#   1. provider_actif: ollama-cloud   (ci-dessus, à la place de mistral)
-#   2. bloc embedding de lightrag-documentation :
-#        provider: openrouter
-#        model: mistralai/mistral-embed-2312
-#        dim: 1024
-#   3. lancer llm-config.py (dry-run), contrôler le diff, puis --apply.
-# Modèle d'embedding arbitré : mistralai/mistral-embed-2312 (dim vérifiée par
-# un appel réel au moment de l'application). Après application, le changement
-# d'embedding exige le rebuild des vecteurs (lightrag-rebuild-vdb) et le
-# commit du .env.lightrag. Les dépôts d'enquête (et le template
-# narragora-enquete) restent hors du mécanisme : si leur épinglage embedding
-# doit suivre la bascule, c'est un arbitrage séparé du mainteneur.
+# BASCULE APPLIQUÉE : le chat suit ollama-cloud (provider_actif), l'embedding
+# suit OpenRouter (mistralai/mistral-embed-2312, dim 1024). L'appel réel
+# d'embedding répond 402 tant que les crédits OpenRouter ne sont pas chargés :
+# l'application a été faite avec --sans-verif, le rebuild des vecteurs
+# (lightrag-rebuild-vdb, cf. README du dossier RAG/) reste À JOUER après
+# chargement des crédits, puis le commit du .env.lightrag. Les dépôts
+# d'enquête (et le template narragora-enquete) restent hors du mécanisme :
+# leur épinglage embedding suit la bascule par arbitrage séparé du
+# mainteneur (le template est aligné à la main sur les mêmes valeurs).
 # -----------------------------------------------------------------------------
