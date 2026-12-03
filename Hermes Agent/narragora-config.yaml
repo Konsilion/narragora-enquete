@@ -32,4 +32,4 @@ apps:
   outils-abox:
     llm:
       model: deepseek-v4.1-flash:1017
-      effort_raisonnement: low   # l'extraction de texte ne demande pas le raisonnement max, le max boucle et rallonge les passes
+      effort_raisonnement: none   # l'extraction de texte ne raisonne pas du tout (low explose les tokens de réflexion sur ce modèle)

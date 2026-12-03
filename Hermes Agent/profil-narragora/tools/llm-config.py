@@ -26,6 +26,9 @@ Fichiers ciblés :
                                           HINDSIGHT_API_LLM_API_KEY, HINDSIGHT_API_LLM_REASONING_EFFORT
   <RAG>/.env (instance)                   LLM_BINDING, LLM_BINDING_HOST, LLM_MODEL,
                                           LLM_BINDING_API_KEY, OPENAI_LLM_REASONING_EFFORT,
+                                          QUERY_LLM_MODEL, QUERY_OPENAI_LLM_REASONING_EFFORT,
+                                          QUERY_LLM_BINDING, QUERY_LLM_BINDING_HOST,
+                                          QUERY_LLM_BINDING_API_KEY (si le chat change de fournisseur),
                                           EMBEDDING_BINDING_HOST, EMBEDDING_BINDING_API_KEY
   <RAG>/env/.env.lightrag (versionné)     EMBEDDING_MODEL, EMBEDDING_DIM,
                                           EMBEDDING_USE_BASE64 (identité du corpus)
@@ -36,6 +39,13 @@ Fichiers ciblés :
 L'effort de raisonnement se lit dans le bloc llm de chaque app (clé
 effort_raisonnement), une app qui n'en déclare pas ne voit aucune ligne
 écrite : le réglage reste celui du poste.
+
+Une instance LightRAG a deux rôles LLM distincts, deux blocs dans le YAML.
+extraction construit le graphe (LLM_MODEL, OPENAI_LLM_REASONING_EFFORT),
+il lui faut un modèle à réponse texte simple et un effort bas. chat répond
+aux requêtes (QUERY_LLM_MODEL, QUERY_OPENAI_LLM_REASONING_EFFORT), il peut
+prendre l'effort haut sans gêner l'extraction. Un bloc llm reste accepté
+comme nom d'extraction pour les YAML antérieurs.
 """
 
 import argparse
@@ -420,8 +430,13 @@ def main():
     valeurs_env = charger_env_fichier(args.env_stack)
     instances = {}
     for nom_instance, bloc in (cfg.get("instances_lightrag") or {}).items():
-        if "embedding" not in (bloc or {}):
+        bloc = bloc or {}
+        if "embedding" not in bloc:
             continue
+        extraction = bloc.get("extraction") or bloc.get("llm")
+        if not extraction:
+            raise SystemExit("ERREUR : instance %s sans bloc extraction (ou llm) "
+                             "dans %s." % (nom_instance, args.yaml))
         service, chemin_prive, chemin_versionne = resoudre_instance(
             compose, nom_instance, valeurs_env)
         instances[nom_instance] = {
@@ -429,7 +444,9 @@ def main():
             "service": service,
             "prive": chemin_prive,
             "versionne": chemin_versionne,
-            "llm": provider_de(bloc["llm"], nom_instance),
+            "extraction": provider_de(extraction, nom_instance + ".extraction"),
+            "chat": provider_de(bloc["chat"], nom_instance + ".chat")
+                    if bloc.get("chat") else None,
             "embedding": provider_de(bloc["embedding"], nom_instance + ".embedding"),
         }
     if not instances:
@@ -444,7 +461,9 @@ def main():
     cles = {}
     fournisseurs = {n for n, _ in blocs.values()} | {p["_provider"][0] for p in profils}
     for instance in instances.values():
-        fournisseurs |= {instance["llm"][0], instance["embedding"][0]}
+        fournisseurs |= {instance["extraction"][0], instance["embedding"][0]}
+        if instance["chat"]:
+            fournisseurs.add(instance["chat"][0])
     for nom_provider in sorted(fournisseurs):
         provider_cfg = providers[nom_provider]
         repli = provider_cfg.get("key_env_repli") or []
@@ -471,13 +490,18 @@ def main():
             if not ok:
                 echecs.append(("hindsight", message))
         for nom_instance, instance in sorted(instances.items()):
-            nom_provider, provider = instance["llm"]
-            modele = instance["bloc"]["llm"]["model"]
-            ok, message = verifier_chat(provider["base_url"], cles[nom_provider], modele)
-            p("  %-32s %-14s %s : %s" % (nom_instance, nom_provider, modele,
-                                         message if ok else "ECHEC " + message))
-            if not ok:
-                echecs.append((nom_instance, message))
+            roles = [(nom_instance + ".extraction", instance["extraction"],
+                      (instance["bloc"].get("extraction")
+                       or instance["bloc"]["llm"])["model"])]
+            if instance["chat"]:
+                roles.append((nom_instance + ".chat", instance["chat"],
+                              instance["bloc"]["chat"]["model"]))
+            for etiquette, (nom_provider, provider), modele in roles:
+                ok, message = verifier_chat(provider["base_url"], cles[nom_provider], modele)
+                p("  %-32s %-14s %s : %s" % (etiquette, nom_provider, modele,
+                                             message if ok else "ECHEC " + message))
+                if not ok:
+                    echecs.append((etiquette, message))
             emb = instance["bloc"]["embedding"]
             nom_provider, provider = instance["embedding"]
             ok, message = verifier_embedding(provider["base_url"], cles[nom_provider],
@@ -517,8 +541,8 @@ def main():
     cibles.append(("Hindsight (stack)", args.env_stack, majs_hindsight, False, "hindsight"))
 
     for nom_instance, instance in sorted(instances.items()):
-        nom_l, prov_l = instance["llm"]
-        llm_l = instance["bloc"]["llm"]
+        nom_l, prov_l = instance["extraction"]
+        llm_l = instance["bloc"].get("extraction") or instance["bloc"]["llm"]
         majs_instance = {
             "LLM_BINDING": "openai",
             "LLM_BINDING_HOST": prov_l["base_url"],
@@ -530,6 +554,17 @@ def main():
         if llm_l.get("effort_raisonnement"):
             # Option de binding lue au boot par LightRAG (nomenclature OPENAI_LLM_<CHAMP>).
             majs_instance["OPENAI_LLM_REASONING_EFFORT"] = llm_l["effort_raisonnement"]
+        chat = instance["bloc"].get("chat")
+        if chat:
+            nom_c, prov_c = instance["chat"]
+            majs_instance["QUERY_LLM_MODEL"] = chat["model"]
+            if chat.get("effort_raisonnement"):
+                # Le prefixe de role surcharge l'option pour la seule requete.
+                majs_instance["QUERY_OPENAI_LLM_REASONING_EFFORT"] = chat["effort_raisonnement"]
+            if nom_c != nom_l:
+                majs_instance["QUERY_LLM_BINDING"] = "openai"
+                majs_instance["QUERY_LLM_BINDING_HOST"] = prov_c["base_url"]
+                majs_instance["QUERY_LLM_BINDING_API_KEY"] = cles[nom_c]
         cibles.append(("LightRAG %s (prive)" % nom_instance, instance["prive"],
                        majs_instance, False, instance["service"]))
 

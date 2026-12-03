@@ -127,7 +127,7 @@ PREFIXES = {"crm": CRM, "crmdig": CRMDIG, "": NONT, "nar": NAR, "rdfs": RDFS,
 # --------------------------------------------------------------------------- #
 ENDPOINT_DEFAUT = "https://api.mistral.ai/v1/chat/completions"
 MODELE_DEFAUT = "zai-glm-5-3"
-EFFORT_DEFAUT = "low"  # valeurs du modèle : low / high / max (docs.mistral.ai)
+EFFORT_DEFAUT = "low"  # valeurs du modèle : none / low / high / max (docs.mistral.ai), le YAML fait foi
 ENV_CLES_DEFAUT = ("MISTRAL_API_KEY", "HERMES_CUSTOM_API_MISTRAL_AI_API_KEY")  # nom documenté d'abord, nom historique en repli
 
 
