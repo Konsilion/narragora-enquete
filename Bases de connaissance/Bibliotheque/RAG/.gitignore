@@ -1,6 +1,12 @@
 # Le .env privé du poste ne quitte jamais le poste
 .env
 
-# Le contenu de data/ est produit par LightRAG, seul .gitkeep se versionne
-data/*
-!data/.gitkeep
+# Le corpus se partage par le dépôt : le graphe, les chunks, les entités et
+# l'état des documents vivent dans data/ et se versionnent, un membre qui
+# rattrape le dépôt rattrape le corpus. Les vecteurs ne voyagent pas, ils se
+# reconstruisent localement (lightrag-rebuild-vdb).
+# Restent dehors les caches techniques, reconstruits par le moteur.
+data/tiktoken/
+data/**/kv_store_llm_response_cache.json
+data/**/.lightrag_storage.lock
+data/.lightrag_anchor*.lock

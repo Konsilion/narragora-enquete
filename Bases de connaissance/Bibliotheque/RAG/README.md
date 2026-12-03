@@ -6,7 +6,7 @@ Ce dossier contient l'instance LightRAG du dépôt, celle de l'enquête dans le 
 
 | Chemin | Rôle |
 |---|---|
-| `data/` | Le corpus mutualisé. Le KV, le graphe d'entités et le statut des documents, en fichiers JSON versionnés dans le dépôt. Jamais les vecteurs, ils vivent dans le Qdrant du poste |
+| `data/` | Le corpus mutualisé. Le KV, le graphe d'entités et le statut des documents, en fichiers JSON versionnés dans le dépôt. Les caches techniques (`tiktoken`, cache de réponses LLM, verrous) restent locaux. Jamais les vecteurs, ils vivent dans le Qdrant du poste |
 | `registre_narragoRAG.json` | Le registre des imports du miroir (slugs déjà importés). Versionné, il voyage avec le corpus. Il naît à la première synchronisation du miroir |
 | `env/.env.lightrag` | Les variables officielles de l'instance de ce dépôt (backends de stockage, URL de Qdrant, chunking, modèle et dimensions d'embedding). Versionnées, sans aucun secret |
 | `.env.example` | Le gabarit des variables privées du poste, à copier en `.env` (jamais versionné). Porte les hôtes et clés du LLM et de l'embedding, la valeur `WORKSPACE` de l'instance |
