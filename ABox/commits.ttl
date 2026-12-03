@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (38), synchronisés depuis git log
+# Commits (41), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -463,4 +463,37 @@ nar:commita82623475f4b a git:Commit ;
 nar:ts-commita82623475f4b a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-03T09:26:05+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-03T09:26:05+01:00"^^xsd:dateTime .
+
+nar:commitcd90e4c8de4e a git:Commit ;
+    rdfs:label "ABox : commits.ttl régénéré après l'aplatissement de la racine"@fr ;
+    git:hash "cd90e4c8de4e6e4e4084aa1890d442bd317cb3cc"^^xsd:string ;
+    crm:P3_has_note "ABox : commits.ttl régénéré après l'aplatissement de la racine"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitcd90e4c8de4e ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitcd90e4c8de4e a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T11:43:13+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T11:43:13+01:00"^^xsd:dateTime .
+
+nar:commitbdbac272b630 a git:Commit ;
+    rdfs:label "Jonction avec le dépôt officiel : narragora-config.yaml (point d'entrée unique d"@fr ;
+    git:hash "bdbac272b630e74b867db0219624d4429a3a77d5"^^xsd:string ;
+    crm:P3_has_note "Jonction avec le dépôt officiel : narragora-config.yaml (point d'entrée unique des réglages LLM) et tools/llm-config.py, copies byte à byte du commit 4ee5663 du dépôt officiel"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitbdbac272b630 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitbdbac272b630 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T12:36:49+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T12:36:49+01:00"^^xsd:dateTime .
+
+nar:commitd912df61657f a git:Commit ;
+    rdfs:label "Miroir complet de Hermes Agent : les distributions profil-narragora (SOUL, READM"@fr ;
+    git:hash "d912df61657fd7e44c02332abdbd1ecd07d88bb0"^^xsd:string ;
+    crm:P3_has_note "Miroir complet de Hermes Agent : les distributions profil-narragora (SOUL, README, distribution.yaml, skills, tools, kumu, narragora-stack) et enquete recopiées byte à byte depuis le dépôt officiel (commit 4ee5663), jonction intégrale des deux Hermes Agent, les placeholders .gitkeep retirés"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitd912df61657f ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitd912df61657f a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T12:41:23+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T12:41:23+01:00"^^xsd:dateTime .
 
