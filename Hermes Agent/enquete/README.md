@@ -1,6 +1,6 @@
 # Le miroir de maintenance du dépôt officiel
 
-Le dossier `Hermes Agent/enquete/` est la zone libre du dépôt officiel Narragora, l'appropriation propre de cette enquête qu'est le dépôt officiel lui-même (voir la documentation, section Hermes Agent, page [L'appropriation d'une enquête](../../Bases%20de%20connaissance/Documentation/docs/pages/ressources/hermes-agent/profil-enquete/index.md)). L'équipe du dépôt y a déposé les skills de maintenance du dispositif (documentation, ontologies, outillage), lues par le profil commun installé sur le poste du mainteneur.
+Le dossier `Hermes Agent/enquete/` est la zone libre du dépôt officiel Narragora, l'appropriation propre de cette enquête qu'est le dépôt officiel lui-même (voir la documentation, section Hermes Agent, page [Enquête focus](../../Bases%20de%20connaissance/Documentation/docs/pages/ressources/hermes-agent/profil-enquete/index.md)). L'équipe du dépôt y a déposé les skills de maintenance du dispositif (documentation, ontologies, outillage), lues par le profil commun installé sur le poste du mainteneur.
 
 ## Les skills de maintenance
 
