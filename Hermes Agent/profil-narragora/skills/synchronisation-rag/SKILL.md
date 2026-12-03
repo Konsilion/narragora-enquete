@@ -5,7 +5,7 @@ description: "Use when synchroniser le corpus de l'instance LightRAG avec le dos
 
 # Synchroniser le corpus
 
-Skill du domaine LightRAG, appelée par la skill `interroger-rag`. Elle porte la synchronisation entre le dossier « RAG » de la bibliothèque Zotero du profil et le corpus de son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil Narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
+Skill du domaine LightRAG, appelée par la skill `interroger-rag`. Elle porte la synchronisation entre le dossier « RAG » de la bibliothèque Zotero de l'enquête et le corpus de son instance LightRAG locale. L'instance visée est celle de l'enquête en cours, l'instance de la Documentation (port 9621) ou l'instance propre à l'enquête (port attribué à sa création).
 
 ## Ce que fait l'agent
 
@@ -28,14 +28,14 @@ Skill du domaine LightRAG, appelée par la skill `interroger-rag`. Elle porte la
 
 1. Relire l'état du dépôt avant tout, `git pull --rebase` depuis sa racine (le gestuel de mutualisation complet vit dans le `README.md` du dossier `Bibliotheque/RAG/` du dépôt).
 
-2. Lancer le miroir de cette skill, à sec puis en sync, sur le port de l'instance. Pour un profil installé au nom d'une enquête, le port se lit dans le bloc du profil dans le compose du poste (la ligne `ports` du bloc, forme `127.0.0.1:<port>:9621`) ; `GET /health` sur le port confirme l'instance et son champ `auth_mode` dit si l'instance attend un en-tête `X-API-Key`. Le défaut reste 9621, l'instance de la Documentation :
+2. Lancer le miroir de cette skill, à sec puis en sync, sur le port de l'instance. Pour une enquête, le port se lit dans son bloc profilé dans le compose du poste (la ligne `ports` du bloc, forme `127.0.0.1:<port>:9621`) ; `GET /health` sur le port confirme l'instance et son champ `auth_mode` dit si l'instance attend un en-tête `X-API-Key`. Le défaut reste 9621, l'instance de la Documentation :
 
 ```bash
 python3 skills/synchronisation-rag/scripts/miroir.py --port <port>   # dry-run, rien n'est écrit
 python3 skills/synchronisation-rag/scripts/miroir.py sync --port <port>
 ```
 
-3. Le script lit la bibliothèque dans l'environnement du profil (`ZOTERO_GROUP_ID`, `ZOTERO_API_KEY`), et la clé de l'instance dans `Bibliotheque/RAG/.env` du dépôt (`LIGHTRAG_API_KEY`) quand elle existe — une instance locale sans authentification tourne sans clé, le script n'envoie alors aucun en-tête `X-API-Key`. Le `--rag-dir "Bases de connaissance/Bibliotheque/RAG/"` n'est PAS optionnel : sans lui le script lit 0 slug au registre et écrit `registre_narragoRAG.json` à la racine du dépôt (intrus à fusionner dans `Bibliotheque/RAG/` puis supprimer). Signal d'alerte : un dry-run annonçant « registre : 0 slugs » alors que `Bibliotheque/RAG/registre_narragoRAG.json` est non vide = mauvais chemin, relancer avec `--rag-dir "Bases de connaissance/Bibliotheque/RAG/"`. Sortie prose par défaut, `--json` pour l'agent, codes de sortie 0 = accord, 1 = écarts restants, 2 = erreur d'usage ou d'API.
+3. Le script lit la bibliothèque dans l'environnement (`ZOTERO_GROUP_ID`, `ZOTERO_API_KEY`), et la clé de l'instance dans `Bibliotheque/RAG/.env` du dépôt (`LIGHTRAG_API_KEY`) quand elle existe — une instance locale sans authentification tourne sans clé, le script n'envoie alors aucun en-tête `X-API-Key`. La clé `ZOTERO_API_KEY` vient du `.env` du profil, l'identifiant `ZOTERO_GROUP_ID` se lit dans le `.env` du `Bibliotheque/RAG/` du dépôt de l'enquête et s'exporte avant l'appel. Le `--rag-dir "Bases de connaissance/Bibliotheque/RAG/"` n'est PAS optionnel : sans lui le script lit 0 slug au registre et écrit `registre_narragoRAG.json` à la racine du dépôt (intrus à fusionner dans `Bibliotheque/RAG/` puis supprimer). Signal d'alerte : un dry-run annonçant « registre : 0 slugs » alors que `Bibliotheque/RAG/registre_narragoRAG.json` est non vide = mauvais chemin, relancer avec `--rag-dir "Bases de connaissance/Bibliotheque/RAG/"`. Sortie prose par défaut, `--json` pour l'agent, codes de sortie 0 = accord, 1 = écarts restants, 2 = erreur d'usage ou d'API.
 
 4. Committer l'état du corpus et du registre (`git add "Bases de connaissance/Bibliotheque/RAG/"`), puis pousser par le gestuel authentifié de la skill Git du profil (le dépôt est privé, le push nu échoue). Le corpus versionné est la base partagée, la communauté hérite de l'index sans repayer l'extraction LLM. Le professionnel décide des moments de commit et de push, l'agent rend compte.
 

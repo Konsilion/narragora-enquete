@@ -5,7 +5,7 @@ description: "Use when chercher ou retenir les souvenirs du profil."
 
 # Utiliser Hindsight
 
-Skill du domaine mémoire, commune aux profils de Narragora. Elle porte l'usage de la mémoire long terme du profil qui l'appelle, sa banque mémoire dans le serveur Hindsight du poste. Le service vit dans la stack du poste, que le profil crée par la skill Gérer la stack si elle est absente.
+Skill du domaine mémoire du profil Narragora. Elle porte l'usage de la mémoire long terme du profil unique, sa banque mémoire `hermes-narragora` dans le serveur Hindsight du poste. Le service vit dans la stack du poste, que le profil crée par la skill Gérer la stack si elle est absente.
 
 ## Ce que fait l'agent
 
@@ -25,7 +25,7 @@ curl -s http://localhost:8888/health
 3. En cours de chantier, confronter chaque souvenir à l'état actuel des fichiers. La mémoire peut décrire un état périmé, les fichiers font foi.
 4. Après le chantier, retenir par l'outil `hindsight_retain` ce qui doit survivre, la décision d'arbitrage, sa raison, le réglage retenu. Au besoin, synthétiser un raisonnement à travers les souvenirs par l'outil `hindsight_reflect`. Les trois outils et le fonctionnement du service vivent dans la documentation Narragora, section Services locaux, page Hindsight.
 5. Une entrée qui fait autorité sur la conduite du travail (convention, standard, règle) n'entre dans la banque qu'une fois arbitrée par l'humain du profil, le professionnel ou l'enquêteur.
-6. Écrire librement le reste, l'agent écrit dans sa banque mémoire sans solliciter l'humain à chaque entrée, c'est une convention permanente de Narragora. Une banque mémoire par profil, les souvenirs d'un profil n'entament pas ceux des autres profils du poste.
+6. Écrire librement le reste, l'agent écrit dans sa banque mémoire sans solliciter l'humain à chaque entrée, c'est une convention permanente de Narragora. Une seule banque pour tout le poste : les souvenirs des enquêtes y cohabitent, tagués du nom de l'enquête.
 
 ## Les limites
 

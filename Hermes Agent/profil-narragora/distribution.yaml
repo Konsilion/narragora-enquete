@@ -1,6 +1,6 @@
 name: narragora
 version: 0.1.0
-description: Le compagnon d'enquête, un profil par enquête, de la stratégie au graphe, vague après vague.
+description: Le compagnon d'enquête du poste, la stack, les dépôts et toutes les enquêtes, de la stratégie au graphe, vague après vague.
 hermes_requires: ">=0.12.0"
 author: Konsilion
 license: MIT
@@ -18,10 +18,7 @@ env_requires:
     description: Clé API Brave Search, la recherche web
     required: true
   - name: ZOTERO_API_KEY
-    description: Clé API Zotero, la bibliothèque de groupe de l'enquête
-    required: true
-  - name: ZOTERO_GROUP_ID
-    description: ID de la bibliothèque Zotero de groupe de l'enquête
+    description: Clé API Zotero, commune aux bibliothèques de groupe des enquêtes
     required: true
   - name: MINERU_API_KEY
     description: Clé API MinerU, le parsing des PDF vers Markdown

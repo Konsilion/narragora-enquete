@@ -5,7 +5,7 @@ description: "Use when agir sur le dépôt Git de l'enquête."
 
 # Gérer le dépôt Git de l'enquête
 
-Skill du domaine Git du profil. Elle porte l'usage du dépôt Git de l'enquête, créé depuis le template officiel des enquêtes, seul dépôt sur lequel le profil agit.
+Skill du domaine Git du profil. Elle porte l'usage du dépôt Git de l'enquête, créé depuis le template officiel des enquêtes, seul dépôt sur lequel le profil agit pour cette enquête.
 
 ## Ce que fait l'agent
 
@@ -34,7 +34,7 @@ rm -f "${TMPDIR:-/tmp}/gh_askpass.sh"
 
    Le jeton du poste vit dans `~/.github-token`, placé à l'installation du poste, il ne s'affiche jamais. Si le fichier manque, s'arrêter et le dire à l'enquêteur, aucun jeton ne se devine.
 3. À la création d'une enquête existante, le test de push réel précède toute autre action sur le dépôt. Un push de contrôle (une note vide ou le README de la vague) vérifie les droits d'écriture, poussé par l'askpass du point précédent. Si les droits manquent, l'agent s'arrête et le dit.
-4. Travailler dans le périmètre de l'enquête, le clone du dépôt de l'enquête est le dossier de travail du profil, tout autre dépôt est hors périmètre.
+4. Travailler dans le périmètre de l'enquête, le clone du dépôt de l'enquête est le dossier de travail de cette enquête, tout autre dépôt est hors périmètre : le profil travaille depuis `~/.narragora/`, chaque commande de l'enquête s'exécute dans le dossier de son dépôt.
 5. Une saisie est un commit, une vague une branche. La branche de la vague naît à l'ouverture de la vague, dès la demande de sa création et avant tout autre geste qui la concerne (gabarit Zotero, cadrage, collecte, ABox) : aucun commit de vague ne se fait sur la branche principale, le merge à la clôture est le seul moment où la vague y revient. Travailler sur la branche de la vague en cours, un commit porte un acte et un seul, son message nomme l'acte. L'état d'une vague ne se diagnostique jamais depuis le seul arbre de travail : vérifier la branche courante (`git branch --show-current`) et croiser la mémoire persistante avant toute affirmation sur l'état d'une vague — une vague vit sur sa branche, l'arbre de travail peut être posé sur la branche principale, dont l'état périmé produit des affirmations fausses (une vague en cours y paraît inexistante).
 6. Déposer les fichiers ABox de l'enquête à leur place, `ABox/commits.ttl` pour l'ABox d'introspection, `ABox/individus.ttl` pour l'ABox peuplée, et rendre compte.
 7. Après un pull qui amène du corpus, suivre le gestuel de mutualisation du `README.md` du dossier `Bibliotheque/RAG/` du dépôt, l'arrêt et la relance du service LightRAG relèvent de la gestion de la stack du poste, propre au profil (skill Gérer la stack, `Hermes Agent/profil-narragora/skills/gerer-la-stack/SKILL.md`), reconstruire les vecteurs par l'outil officiel `lightrag-rebuild-vdb` (le gestuel vit dans la skill Synchronisation RAG).
@@ -49,4 +49,4 @@ rm -f "${TMPDIR:-/tmp}/gh_askpass.sh"
 
 ## Le rôle de l'enquêteur
 
-Demander et valider les dépôts. L'agent exécute les commandes Git et rend compte. L'enquêteur décide des moments de commit, de push et de merge — la clôture de la vague se fait à sa demande explicite, le merge se valide par lui. La création du dépôt appartient au profil (documentation Narragora, section Hermes Agent, page Gérer les profils), son utilisation à la première session du profil (page Initialiser l'enquête).
+Demander et valider les dépôts. L'agent exécute les commandes Git et rend compte. L'enquêteur décide des moments de commit, de push et de merge — la clôture de la vague se fait à sa demande explicite, le merge se valide par lui. La création du dépôt appartient au profil (documentation Narragora, section Hermes Agent, page Gérer le profil et les enquêtes), son utilisation à la première session de l'enquête (page Initialiser l'enquête).

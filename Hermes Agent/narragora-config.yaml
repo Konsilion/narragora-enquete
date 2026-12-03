@@ -11,7 +11,7 @@
 # Périmètre géré : le LLM de la stack (Hindsight), l'instance LightRAG de la
 # Documentation (rôles LLM et embedding), le profil Hermes « narragora »,
 # les outils ABox (individu.py lit ce fichier directement à l'exécution).
-# Les dépôts et profils d'enquête ne sont PAS gérés ici, ils gardent leurs
+# Les dépôts et instances d'enquête ne sont PAS gérés ici, ils gardent leurs
 # propres réglages.
 #
 # Piège embedding : le modèle et la dimension d'embedding sont l'identité du
@@ -72,7 +72,7 @@ apps:
 
 # Les profils Hermes du poste, pilotés par hermes config set au moment de
 # l'application (doctrine du bloc modèle, la clé atterrit dans le .env du
-# profil). Les profils d'enquête ne se listent pas ici.
+# profil). Un seul profil s'y liste, il porte toutes les enquêtes.
 profils_hermes:
   - nom: narragora
     llm:

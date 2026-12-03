@@ -25,7 +25,7 @@ Une enquête ajoute son instance au compose racine `~/.narragora/docker-compose.
 - nom du service `lightrag-<nom-enquete>`, attribut `profiles: ["<nom-enquete>"]` ;
 - montage bind sur `Bibliotheque/RAG/data` du dépôt de l'enquête, `.env` du dossier en lecture seule, `env_file` sur `Bibliotheque/RAG/env/.env.lightrag`, réseau `commun` ;
 - **valeurs littérales du poste** : un bloc profilé ne porte aucune variable requise (`${VAR:?}`), une interpolation manquante casse le fichier entier même profil éteint ;
-- port attribué distinct de `9621` et des ports des autres enquêtes, vérifié contre les ports en écoute (`ss -tlnp`).
+- premier port libre à partir de `9621`, attribué à la création, vérifié contre les ports en écoute (`ss -tlnp`).
 
 Démarrage par l'option `--profile` suivie du nom de l'enquête :
 

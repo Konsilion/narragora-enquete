@@ -12,14 +12,14 @@ Skill du domaine documentation du profil. Son périmètre tient en une phrase. E
 
 ## Ce que fait l'agent
 
-1. Il construit la documentation de l'enquête par le build strict de Zensical, depuis le dossier `Bases de connaissance/Documentation/` du dépôt de l'enquête (le `terminal.cwd` du profil est la racine du dépôt).
+1. Il construit la documentation de l'enquête par le build strict de Zensical, depuis le dossier `Bases de connaissance/Documentation/` du dépôt de l'enquête (le profil travaille depuis `~/.narragora/`, il entre dans le dossier du dépôt pour le build).
 2. Il sert la documentation en local pour la consulter dans le navigateur.
 3. Il accompagne la constitution des pages, l'enquêteur décide du contenu de sa documentation.
 
 ## La procédure
 
 1. Localiser le binaire `zensical`, absent du `PATH` par défaut. Son emplacement est un fait local du poste, à lire dans la config du profil ou la mémoire de session au premier besoin (`find / -name zensical -type f` hors `/proc` le localise). Son installation appartient au poste, la skill ne l'installe jamais.
-2. Construire la documentation depuis le dossier de travail :
+2. Construire la documentation depuis le dossier `Bases de connaissance/Documentation/` du dépôt de l'enquête :
 
 ```bash
 cd "Bases de connaissance/Documentation" && zensical build --strict

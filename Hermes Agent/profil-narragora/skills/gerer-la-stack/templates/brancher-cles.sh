@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Branche des clés manquantes dans le .env d'un profil, saisies par le
+# Branche des clés manquantes dans le .env du profil unique, saisies par le
 # professionnel dans son terminal : les valeurs ne transitent jamais par le
 # chat. Copier ce gabarit dans ~/.narragora/brancher-cles-<nom-enquete>.sh,
-# régler PROFILE et la liste KEY_SPECS, puis chmod 700.
+# garder PROFILE sur narragora, régler la liste KEY_SPECS, puis chmod 700.
+# L'identifiant ZOTERO_GROUP_ID ne se branche pas ici, il vit dans le .env du
+# Bibliotheque/RAG/ de l'enquête, une bibliothèque de groupe par enquête.
 # KEY_SPECS : une entrée par ligne, format <clé>|<masquée|visible>|<libellé>
 # — masquée pour un secret (read -rs), visible pour un identifiant.
 
 set -euo pipefail
 
-PROFILE="<nom-enquete>"
+PROFILE="narragora"
 ENV_FILE="$HOME/.hermes/profiles/${PROFILE}/.env"
 
 KEY_SPECS='BRAVE_SEARCH_API_KEY|masquee|Clé API Brave Search
-MINERU_API_KEY|masquee|Clé API MinerU
-ZOTERO_GROUP_ID|visible|ID de la bibliothèque de groupe Zotero de l’enquête'
+MINERU_API_KEY|masquee|Clé API MinerU'
 
 if [ ! -f "$ENV_FILE" ]; then
     echo "Erreur : $ENV_FILE introuvable." >&2

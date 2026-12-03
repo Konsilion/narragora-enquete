@@ -1,15 +1,15 @@
 ---
 name: interroger-rag
-description: "Use when interroger le corpus de l'instance LightRAG du profil."
+description: "Use when interroger le corpus de l'instance LightRAG de l'enquête."
 ---
 
 # Interroger RAG
 
-Skill du domaine LightRAG, commune aux profils de Narragora. Elle porte l'interrogation du corpus du profil, indexé dans son instance LightRAG locale. L'instance visée est celle du profil qui l'appelle, l'instance de la Documentation pour le profil Narragora (port 9621), celle de l'enquête pour un profil installé au nom d'une enquête (port attribué à la création de l'enquête).
+Skill du domaine LightRAG du profil Narragora. Elle porte l'interrogation du corpus de l'enquête, indexé dans son instance LightRAG locale. L'instance visée est celle de l'enquête en cours, l'instance de la Documentation (port 9621) ou l'instance propre à l'enquête (port attribué à sa création).
 
 ## Ce que fait l'agent
 
-1. Il interroge l'instance LightRAG du profil, sur le port de son instance (9621 pour la Documentation, le port attribué à la création pour une enquête). Le service tourne en Docker, dans la stack du poste (créée par la skill Gérer la stack si elle est absente).
+1. Il interroge l'instance LightRAG de l'enquête en cours, sur son port, 9621 pour la Documentation et le port attribué à la création pour toute autre enquête. Le service tourne en Docker, dans la stack du poste (créée par la skill Gérer la stack si elle est absente).
 2. La synchronisation du corpus est un acte à la demande, jamais automatique, elle est portée par la skill `synchronisation-rag`, appelée depuis celle-ci.
 
 ## La procédure d'interrogation
@@ -31,4 +31,4 @@ curl -s http://127.0.0.1:<port>/health
 
 ## Le rôle du professionnel ou de l'enquêteur
 
-Demander les interrogations. Le professionnel ou l'enquêteur formule ses questions sur le corpus de son profil, l'agent interroge l'instance et restitue les résultats sourcés.
+Demander les interrogations. Le professionnel ou l'enquêteur formule ses questions sur le corpus de l'enquête, l'agent interroge l'instance et restitue les résultats sourcés.

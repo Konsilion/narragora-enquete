@@ -110,8 +110,8 @@ services:
   # docker compose down ne touche pas les services profilés), il
   # s'allume par docker compose --profile <nom-enquete> up -d.
   # Le nom du service et le profil portent le nom de l'enquête, le port
-  # attribué est distinct de 9621 (instance Documentation) et des ports
-  # des autres enquêtes du poste. Le corpus vit dans le dépôt de
+  # attribué est le premier libre à partir de 9621, aucun port n'est réservé.
+  # Le corpus vit dans le dépôt de
   # l'enquête (montage bind sur son dossier Bibliotheque/RAG/), les vecteurs dans le
   # Qdrant mutualisé (réseau commun). Valeurs littérales du poste, le
   # bloc ne porte aucune variable requise (une ${VAR:?} d'un bloc

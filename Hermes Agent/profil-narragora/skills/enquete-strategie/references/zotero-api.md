@@ -4,7 +4,7 @@ Gestuel de lecture et d'écriture de la bibliothèque Zotero de groupe par l'API
 
 ## Le branchement
 
-- Clés `ZOTERO_API_KEY` et `ZOTERO_GROUP_ID` dans le `.env` du profil, jamais affichées (le gestuel d'installation vit dans la skill Initialiser l'enquête).
+- La clé `ZOTERO_API_KEY` vit dans le `.env` du profil, l'identifiant `ZOTERO_GROUP_ID` dans le `.env` privé du `Bibliotheque/RAG/` du dépôt de l'enquête, une bibliothèque de groupe par enquête, valeurs jamais affichées (le gestuel d'installation vit dans la skill Initialiser l'enquête).
 - Base de toutes les requêtes : `https://api.zotero.org/groups/<ZOTERO_GROUP_ID>/`, en-tête `Zotero-API-Key`. Toujours la bibliothèque de groupe, jamais la bibliothèque personnelle.
 
 ## Les lectures utiles
