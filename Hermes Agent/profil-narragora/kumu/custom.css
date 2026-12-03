@@ -1,0 +1,323 @@
+/* custom.css — gabarit de vue Kumu du profil Enquête Narragora.
+   Une enquête le colle dans l'éditeur avancé de sa carte Kumu, renomme
+   le titre et relance la métrique degree (icône Metrics). Douze types
+   d'entités et vingt-quatre types de relations du pont CRM/NOnt
+   (vocabulaire exporté par individu.py). Colonne Source =
+   vague d'enquête (nar:deVague), colonne Tags = thésaurus (thsna:,
+   thnar:), le modèle générique ne porte pas de colonnes d'années.
+   GESTUELLE (le détail vit dans la documentation Narragora, page du
+   service Kumu — le corps du fichier reste MUET : chaque commentaire
+   d'un css Kumu devient une entrée de décoration dans l'éditeur) :
+   i) aucun commentaire dans une région @controls (crash du parseur,
+   toast « Error: undefined ») ;
+   ii) tailles par la métrique degree, à relancer après chaque import ;
+   la métrique ignore les éléments filtrés — masquer « Narragora »
+   puis relancer donne des tailles fondées sur les seuls liens du
+   terrain ; l'échelle est en paliers pseudo-logarithmiques (scale()
+   est linéaire, les bandes par tranches sont le contournement
+   documenté, blog Kumu carte Ice Bucket) ;
+   iii) « Narragora » (ossature de vague : période nar:vague<N>, rôles
+   réifiés nar:role-*) se décoche dans le filtre Type pour masquer la
+   machinerie de l'enquête ; pas de filtre Tags (un filtre par valeurs
+   masque les éléments sans valeur dans le champ, guide Filter de
+   docs.kumu.io — les tags du thésaurus ne couvrent que documents et
+   participations) ;
+   iv) fond blanc + opacity 0.8 + padding sur les contrôles du bas ;
+   background-color documenté pour legend, text, title, sna-dashboard
+   et filter (référence @controls), PAS pour color-legend : la légende
+   passe par le contrôle legend intégré ; ses entrées se déclarent par
+   UN SEUL commentaire « elements: … » immédiatement au-dessus de chaque
+   règle de couleur — deux commentaires empilés cassent le marqueur ;
+   v) palette Okabe-Ito (Okabe et Ito 2008) ; popovers en mode lecture :
+   « Switch to preview mode » pendant la mise au point. */
+
+@settings {
+  theme: light;
+  template: stakeholder;
+  font-cutoff: 0;
+  text-overflow: auto 18;
+  culling: false;
+  ignore-orphans: false;
+  selection-color: #e63312;
+}
+
+element {
+  color: #c9c2bb;
+  border-color: #8f887f;
+  border-width: 1;
+  shadow-visibility: hidden;
+  font-size: 13;
+  font-color: #2d2a26;
+}
+
+/* elements: Personne */
+personne {
+  color: #0072B2;
+  border-color: #00588A;
+}
+
+/* elements: Organisation */
+organisation {
+  color: #009E73;
+  border-color: #007B59;
+}
+
+/* elements: Événement */
+element ["element type"="Événement"] {
+  color: #D55E00;
+  border-color: #A64900;
+}
+
+/* elements: Période */
+element ["element type"="Période"] {
+  color: #E69F00;
+  border-color: #B37C00;
+}
+
+/* elements: Participation */
+participation {
+  color: #56B4E9;
+  border-color: #3F88B5;
+}
+
+/* elements: Rôle */
+element ["element type"="Rôle"] {
+  color: #F0E442;
+  border-color: #B8A616;
+}
+
+/* elements: Proposition */
+proposition {
+  color: #CC79A7;
+  border-color: #9F5E82;
+}
+
+/* elements: Récit */
+element ["element type"="Récit"] {
+  color: #6A4C93;
+  border-color: #523A72;
+}
+
+/* elements: Document */
+document {
+  color: #999999;
+  border-color: #777777;
+}
+
+/* elements: Chunk */
+chunk {
+  color: #B7A97A;
+  border-color: #8F855F;
+}
+
+/* elements: Lieu */
+lieu {
+  color: #8B5A3B;
+  border-color: #6C462E;
+}
+
+/* elements: Narragora */
+narragora {
+  color: #5D6D7E;
+  border-color: #465361;
+}
+
+element:orphan {
+  size: 10;
+  color: #ded9d3;
+  border-color: #a8a29a;
+}
+
+connection {
+  color: #b0a89e;
+  width: 1.5;
+  curvature: 0.25;
+  path-opacity: 0.55;
+}
+
+connection ["connection type"="a été réalisé par"],
+connection ["connection type"="a pour participant"],
+connection ["connection type"="a pour acteur"],
+connection ["connection type"="a pour rôle"] {
+  color: #7d9cc0;
+  width: 2;
+  path-opacity: 0.7;
+}
+
+connection ["connection type"="s'est déroulé en présence de"] {
+  color: #7d9cc0;
+  dash: 8 4;
+  width: 1.5;
+  path-opacity: 0.7;
+}
+
+connection ["connection type"="fait partie du récit"],
+connection ["connection type"="s'inscrit dans"],
+connection ["connection type"="est présenté avant"],
+connection ["connection type"="se compose de"],
+connection ["connection type"="dépend causalement de"] {
+  color: #6da28f;
+  width: 1.75;
+  path-opacity: 0.65;
+}
+
+connection ["connection type"="se déroule pendant"] {
+  color: #6da28f;
+  dash: 4 3;
+  width: 1;
+  path-opacity: 0.55;
+}
+
+connection ["connection type"="s'est déroulé à"],
+connection ["connection type"="porte sur la collectivité"],
+connection ["connection type"="porte sur le pays"] {
+  color: #3d7a7a;
+  width: 1.75;
+  path-opacity: 0.7;
+}
+
+connection ["connection type"="est formé de"],
+connection ["connection type"="a pour chunk"],
+porte-connection {
+  color: #9a8f7a;
+  width: 1;
+  dash: 4 3;
+  path-opacity: 0.5;
+}
+
+connection ["connection type"="fait référence à"],
+connection ["connection type"="traite de"],
+connection ["connection type"="a pour source"],
+implique-connection,
+connection ["connection type"="est impliqué dans"] {
+  color: #c4762b;
+  width: 1.5;
+  path-opacity: 0.65;
+}
+
+connection ["connection type"="a pour sujet"],
+connection ["connection type"="a pour objet"] {
+  color: #8e5a95;
+  width: 1.5;
+  dash: 2 2;
+  path-opacity: 0.7;
+}
+
+element ["degree" >= 32] {
+  size: 44;
+}
+
+element ["degree" >= 16]["degree" < 32] {
+  size: 34;
+}
+
+element ["degree" >= 8]["degree" < 16] {
+  size: 24;
+}
+
+element ["degree" >= 4]["degree" < 8] {
+  size: 14;
+}
+
+element ["degree" >= 2]["degree" < 4] {
+  size: 12;
+}
+
+element ["degree" < 2] {
+  size: 10;
+}
+
+element ["degree" >= 20] {
+  font-weight: bold;
+}
+
+connection {
+  label-visibility: hidden;
+}
+
+element {
+  popover: "### {{label}}  {{element type}}  — vague : {{source}}  ---  {{description}}";
+  popover-height: 340;
+  popover-width: 420;
+  popover-padding: 4;
+}
+
+connection {
+  popover: "**{{connection type}}**  — vague : {{source}}  {{description}}";
+  popover-height: 260;
+  popover-width: 380;
+  popover-padding: 4;
+}
+
+@controls {
+  top-left {
+    search {}
+  }
+
+  top-right {
+    zoom-toolbar {}
+    settings-toolbar {}
+    focus-toolbar {}
+  }
+
+  top {
+    title {
+      value: "Carte SNA — enquête Narragora";
+    }
+  }
+
+  bottom-right {
+    filter {
+      target: element;
+      by: "Element type";
+      as: dropdown;
+      multiple: true;
+      default: select-all;
+      label: "Type";
+      background-color: #ffffff;
+      opacity: 0.8;
+      padding: 8;
+    }
+
+    filter {
+      target: connection;
+      by: "Connection type";
+      as: dropdown;
+      multiple: true;
+      default: select-all;
+      label: "Relation";
+      background-color: #ffffff;
+      opacity: 0.8;
+      padding: 8;
+    }
+
+    filter {
+      target: element;
+      by: "Source";
+      as: dropdown;
+      multiple: false;
+      default: show-all;
+      placeholder: "Toutes les vagues";
+      label: "Vague";
+      background-color: #ffffff;
+      opacity: 0.8;
+      padding: 8;
+    }
+
+    sna-dashboard {
+      metrics: element-count, connection-count, density, average-degree;
+      background-color: #ffffff;
+      opacity: 0.8;
+      padding: 8;
+    }
+  }
+
+  bottom-left {
+    legend {
+      title: "Types d'entités";
+      background-color: #ffffff;
+      opacity: 0.8;
+      padding: 8;
+    }
+  }
+}

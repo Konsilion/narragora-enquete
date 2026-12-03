@@ -1,0 +1,142 @@
+# Stack Docker du poste — les services mutualisés des enquêtes.
+# Rédigé à partir des modèles officiels : compose external-pg de vectorize-io/hindsight,
+# image officielle ghcr.io/hkuds/lightrag, images officielles qdrant/qdrant et unclecode/crawl4ai.
+# Déploiement et lecture : documentation de Narragora, page « La stack Narragora ».
+# Aucun conteneur ne porte de nom figé : le compose les nomme depuis son projet
+# (narragora-hindsight-db-1, ...), un conteneur homonyme d'un autre projet du
+# poste ne peut donc pas bloquer le déploiement. Les services restent joignables
+# par leur nom de service sur le réseau du compose (hindsight-db:5432, qdrant:6333).
+name: narragora
+
+services:
+  hindsight-db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hindsight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: hindsight
+    volumes:
+      - hindsight_pg_data:/var/lib/postgresql/18/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hindsight -d hindsight"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:1.3.0
+    restart: unless-stopped
+    stop_grace_period: 75s   # officiel : outlasts start-all.sh's 60s shutdown wait
+    shm_size: 1g
+    ports:
+      # Port publié réglé au déploiement : 8888 par défaut, ou le premier port
+      # libre suivant (8889, puis 8890, ...) si un autre Hindsight occupe déjà
+      # le poste (variable HINDSIGHT_PORT du .env, page La stack Narragora).
+      - "127.0.0.1:${HINDSIGHT_PORT:-8888}:8888"   # API — localhost only
+      # Control Plane (Web UI) — localhost only. Port publié réglé au déploiement
+      # sur la même règle que l'API : 9999 par défaut, ou le premier port libre
+      # suivant (10000, puis 10001, ...) si un autre Hindsight occupe déjà le poste
+      # (variable HINDSIGHT_CP_PORT du .env, page La stack Narragora).
+      - "127.0.0.1:${HINDSIGHT_CP_PORT:-9999}:9999"
+    environment:
+      HINDSIGHT_API_WORKER_ID: hindsight-narragora
+      HINDSIGHT_API_DATABASE_URL: postgresql://hindsight:${POSTGRES_PASSWORD}@hindsight-db:5432/hindsight
+      HINDSIGHT_API_LLM_PROVIDER: openai
+      # Les trois lignes LLM viennent du .env de la stack, écrites par
+      # profil-narragora/tools/llm-config.py depuis Hermes Agent/
+      # narragora-config.yaml (jamais de valeur par défaut ici : un déploiement
+      # sans .env complet doit échouer plutôt que partir sur un fournisseur
+      # que personne n'a choisi).
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:?}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:?}
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_API_LLM_MODEL:?}
+      HINDSIGHT_API_LOG_LEVEL: info
+
+  lightrag:
+    image: ghcr.io/hkuds/lightrag:v1.5.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9621:9621"   # instance Documentation — localhost only
+    volumes:
+      # Le corpus mutualisé vit dans le dépôt, pas dans la stack.
+      - ${LIGHTRAG_DOCUMENT}/data:/app/data
+      # Variables privées du poste (WORKSPACE, LIGHTRAG_API_KEY, clés LLM), jamais versionnées.
+      # Le .env reste en droits 640 groupe 1000 : l'entrypoint officiel de l'image
+      # lit le fichier en uid 1000 après gosu, un 600 d'un autre uid fait crasher
+      # le serveur en boucle (PermissionError au boot).
+      - ${LIGHTRAG_DOCUMENT}/.env:/app/.env:ro
+    env_file:
+      # Variables officielles de l'instance, versionnées dans le dépôt, zéro secret.
+      - ${LIGHTRAG_DOCUMENT}/env/.env.lightrag
+    depends_on:
+      - qdrant
+    networks:
+      - commun
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"   # index vectoriel du poste — localhost only
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - commun
+
+  crawl4ai:
+    image: unclecode/crawl4ai:0.9.6
+    restart: unless-stopped
+    shm_size: 1g   # officiel : Chromium exige de la mémoire partagée
+    ports:
+      - "127.0.0.1:11235:11235"   # serveur de crawling — localhost only
+    environment:
+      # Obligatoire depuis v0.9 : sans token, le serveur se lie au loopback
+      # interne au conteneur et le port publié répond « connection reset ».
+      # Valeur privée du poste, générée au déploiement dans le .env de la stack.
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_API_TOKEN:?}
+      # Opt-in officiel du deep-crawling (refusé en HTTP 400 sans ce drapeau,
+      # doc self-hosting). Le compose fixe la variable lui-même, les requêtes
+      # d'enquête bornent ensuite la profondeur (max_depth, page Crawl4AI).
+      CRAWL4AI_ALLOW_DEEP_CRAWL: "true"
+    networks:
+      - commun
+
+  # ---------------------------------------------------------------------
+  # Bloc service profilé d'une instance d'enquête (exemple commenté).
+  # À l'ouverture d'une enquête, le profil ajoute un bloc de ce
+  # gabarit au compose racine déployé, un service par enquête. L'attribut
+  # officiel profiles garde le bloc éteint pour les commandes nues (un
+  # docker compose down ne touche pas les services profilés), il
+  # s'allume par docker compose --profile <nom-enquete> up -d.
+  # Le nom du service et le profil portent le nom de l'enquête, le port
+  # attribué est distinct de 9621 (instance Documentation) et des ports
+  # des autres enquêtes du poste. Le corpus vit dans le dépôt de
+  # l'enquête (montage bind sur son dossier Bibliotheque/RAG/), les vecteurs dans le
+  # Qdrant mutualisé (réseau commun). Valeurs littérales du poste, le
+  # bloc ne porte aucune variable requise (une ${VAR:?} d'un bloc
+  # profilé casse l'interpolation du fichier entier, même profil éteint).
+  # ---------------------------------------------------------------------
+  # lightrag-<nom-enquete>:
+  #   image: ghcr.io/hkuds/lightrag:v1.5.8
+  #   restart: unless-stopped
+  #   profiles: ["<nom-enquete>"]
+  #   ports:
+  #     - "127.0.0.1:<port attribué>:9621"
+  #   volumes:
+  #     - "/home/<utilisateur>/.narragora/<nom-enquete>/Bases de connaissance/Bibliotheque/RAG/data:/app/data"
+  #     - "/home/<utilisateur>/.narragora/<nom-enquete>/Bases de connaissance/Bibliotheque/RAG/.env:/app/.env:ro"
+  #   env_file:
+  #     - "/home/<utilisateur>/.narragora/<nom-enquete>/Bases de connaissance/Bibliotheque/RAG/env/.env.lightrag"
+  #   networks:
+  #     - commun
+
+networks:
+  # Réseau partagé du poste. Les blocs profilés des enquêtes y joignent
+  # le Qdrant mutualisé sans le dupliquer.
+  commun:
+    name: narragora_commun
+
+volumes:
+  hindsight_pg_data:
+  qdrant_storage:

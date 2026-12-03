@@ -1,0 +1,48 @@
+# Lire la bibliothèque Zotero de l'enquête
+
+Gestuel de lecture et d'écriture de la bibliothèque Zotero de groupe par l'API web. Sert à localiser le dossier d'une vague, inventorier son contenu, diagnostiquer rempli/gabarit avant une reprise, et déposer inscriptions et pièces jointes.
+
+## Le branchement
+
+- Clés `ZOTERO_API_KEY` et `ZOTERO_GROUP_ID` dans le `.env` du profil, jamais affichées (le gestuel d'installation vit dans la skill Initialiser l'enquête).
+- Base de toutes les requêtes : `https://api.zotero.org/groups/<ZOTERO_GROUP_ID>/`, en-tête `Zotero-API-Key`. Toujours la bibliothèque de groupe, jamais la bibliothèque personnelle.
+
+## Les lectures utiles
+
+- Collections : `GET /collections?format=json&limit=50` — une entrée par collection, `data.key` est l'identifiant stable, `data.name` le nom, `data.parentCollection` la parente (faux pour une racine).
+- Items d'une collection : `GET /collections/<key>/items?format=json&limit=50` ; items de premier niveau seulement : `GET /collections/<key>/items/top`.
+- Note complète d'un item : `GET /items/<key>?format=json`, le texte vit dans `data.note`.
+- Les notes sont du HTML (`<h1>`, `<p>`, `<em>`…) : retirer les balises pour lire, les garder intactes pour comparer au gabarit.
+
+## Les pièges
+
+- Ne jamais recopier une clé de collection à la main d'un appel à l'autre : une clé mal retranscrite renvoie un 404 indistinguable d'une collection absente. Construire le dictionnaire nom → clé dans le même programme et piocher dedans.
+- Le gabarit de vague crée des collections homonymes de part et d'autre (« Narratives » et « Chunks » existent sous « 1 - Avant Kumu » comme sous « 2 - Apres Kumu ») : viser une sous-collection par sa clé, jamais par son nom seul — une lecture sur l'homonyme de l'autre côté rend une collection vide ou étrangère.
+- `ZOTERO_GROUP_ID` est l'ID numérique du groupe, jamais son nom ou son slug : un slug dans l'URL renvoie 400 « Invalid group ID ». L'ID numérique se lit sur la page du groupe (zotero.org/group/<slug>) ou par `/users/<userID>/groups` avec la clé API.
+- Le `zotero.sqlite` local (`~/Zotero/`) n'est qu'un instantané de synchronisation : ses identifiants numériques (`collectionID`) ne sont pas les clés de l'API, et son état peut prendre du retard sur la bibliothèque de groupe. L'API est la source de vérité ; l'instantané ne sert qu'à l'exploration en lecture, jamais à écrire.
+- Une section de note encore en italique `<em>` ou entre `<...>` est un placeholder du gabarit, pas du contenu : diagnostiquer rempli/vide section par section avant de reprendre une vague, et le dire à l'enquêteur.
+- Dans un script qui itère, ne jamais réutiliser le nom de la variable qui porte la clé API : une boucle `for key, url in ...` écrase la clé et l'API répond ensuite 403 « Invalid key ». Nommer les secrets distinctement (`ZKEY`).
+
+## L'écriture
+
+Les dépôts (cadrage, inscriptions, narrations) passent par la même API en écriture, avec gestion de version par item. Le gestuel de dépôt d'une pièce jointe fichier :
+
+1. Créer l'item attachment **sans** `filename`/`md5` préremplis (sinon l'autorisation d'upload échoue en 412) : `POST /items` avec `itemType: attachment`, `linkMode: imported_file`, `parentItem`, `title`, `contentType` (ex. `text/markdown`), `charset: utf-8`.
+2. Autorisation d'upload : `POST /items/<key>/file` en **form-encoded** (`md5`, `filename` URL-encodé, `filesize`, `mtime`, `zip=0`) avec en-tête `If-None-Match: *`. La réponse porte `url`, `contentType`, `prefix`, `suffix`, `uploadKey`.
+3. Upload S3 : `POST` sur `auth['url']` du corps `prefix` + contenu binaire + `suffix`, avec le `Content-Type` fourni (qui inclut la boundary — ne pas en fabriquer une).
+4. Enregistrement : `POST /items/<key>/file` en **form-encoded** `upload=<uploadKey>&md5=<md5>` avec `If-None-Match: *` → 204.
+5. Vérifier par `GET /items/<key>/file` (200 = le fichier est servi) et comparer octet par octet au fichier local.
+
+### Les pièges d'écriture
+
+- `POST /items` traite **10 items par requête** au maximum : au-delà, la réponse compte les succès sans créer les excédents. Découper les dépôts en lots de 10.
+- Le champ éditeur d'un `report` est `institution`, jamais `publisher` (rejeté en 400 : « 'publisher' is not a valid field for type 'report' »).
+- Réponse de `POST /items` : lire `success` (`{index: "KEY"}`, des chaînes), pas `successful` (le même index y pointe vers l'objet complet — l'indexer comme une chaîne lève une erreur de type).
+- `PUT /items/<key>` exige l'objet `data` **complet** de l'item, pas le seul champ modifié (400 sinon) ; porter `If-Unmodified-Since-Version` à la version courante.
+- `DELETE /items/<key>` exige aussi `If-Unmodified-Since-Version` à la version **courante** de l'item (412 avec une version périmée).
+
+Seuls des fichiers texte (`.md`, `.json`) sont joints — jamais de PDF binaire (l'espace de stockage en ligne est limité) ; le PDF d'une inscription convertie par MinerU se supprime après dépôt du `.md`.
+
+## Les citations natives dans les notes
+
+Les notes narratives de la vague portent des **chips de citation Zotero natifs** (la forme que produit « Insérer une citation » dans l'éditeur de notes) : `<span class="citation" data-citation="…">` pointant l'item cité par son URI, registre CSL `data-citation-items` sur le `<div>` racine de la note. Ce gestuel ne vit pas ici : il vit dans la skill Conduire la vague, référence `enquete-vague/references/citations-narration.md`.

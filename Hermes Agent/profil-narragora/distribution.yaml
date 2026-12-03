@@ -1,0 +1,35 @@
+name: narragora
+version: 0.1.0
+description: Le compagnon d'enquête, un profil par enquête, de la stratégie au graphe, vague après vague.
+hermes_requires: ">=0.12.0"
+author: Konsilion
+license: MIT
+env_requires:
+  - name: MISTRAL_API_KEY
+    description: Clé API Mistral, le LLM des services du poste tant que provider_actif la désigne
+    required: true
+  - name: OLLAMA_API_KEY
+    description: Clé API Ollama Cloud, le fournisseur désigné par narragora-config.yaml
+    required: true
+  - name: OPENROUTER_API_KEY
+    description: Clé API OpenRouter, l'embedding de l'instance LightRAG après bascule
+    required: false
+  - name: BRAVE_SEARCH_API_KEY
+    description: Clé API Brave Search, la recherche web
+    required: true
+  - name: ZOTERO_API_KEY
+    description: Clé API Zotero, la bibliothèque de groupe de l'enquête
+    required: true
+  - name: ZOTERO_GROUP_ID
+    description: ID de la bibliothèque Zotero de groupe de l'enquête
+    required: true
+  - name: MINERU_API_KEY
+    description: Clé API MinerU, le parsing des PDF vers Markdown
+    required: true
+  - name: CRAWL4AI_API_TOKEN
+    description: Jeton du serveur Crawl4AI du poste, le crawling du web
+    required: true
+distribution_owned:
+  - SOUL.md
+  - README.md
+  - skills/
