@@ -33,7 +33,7 @@ git:hash a owl:DatatypeProperty ;
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
     rdfs:label "Depot Git de la documentation Narragora"@fr ;
-    rdfs:comment "Le depot Git /home/bremonni/.narragora/officiel/enquete-template, generé par recenser-commits.py le 2026-12-02."@fr .
+    rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-03."@fr .
 
 # ---------------------------------------------------------------------------
 # Acteurs (E39)
@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (35), synchronisés depuis git log
+# Commits (38), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -430,4 +430,37 @@ nar:commit852d0fa86d9c a git:Commit ;
 nar:ts-commit852d0fa86d9c a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-02T22:15:02+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-02T22:15:02+01:00"^^xsd:dateTime .
+
+nar:commit56ea8aab3f05 a git:Commit ;
+    rdfs:label "abox : commits.ttl régénéré"@fr ;
+    git:hash "56ea8aab3f052fd7064e80511eb7025d38f4f24c"^^xsd:string ;
+    crm:P3_has_note "abox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit56ea8aab3f05 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit56ea8aab3f05 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-02T22:15:08+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-02T22:15:08+01:00"^^xsd:dateTime .
+
+nar:commit2deaacec37cd a git:Commit ;
+    rdfs:label "fusion : fragment devient chunk (mission A+B)"@fr ;
+    git:hash "2deaacec37cdbdd86ee23e645feaf4ef158ec12f"^^xsd:string ;
+    crm:P3_has_note "fusion : fragment devient chunk (mission A+B)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit2deaacec37cd ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit2deaacec37cd a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T09:18:13+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T09:18:13+01:00"^^xsd:dateTime .
+
+nar:commita82623475f4b a git:Commit ;
+    rdfs:label "fusion : fragment devient chunk (gabarit et thésaurus, complément mission A+B)"@fr ;
+    git:hash "a82623475f4b26c6052201db2484939d70ae5180"^^xsd:string ;
+    crm:P3_has_note "fusion : fragment devient chunk (gabarit et thésaurus, complément mission A+B)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commita82623475f4b ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commita82623475f4b a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-03T09:26:05+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-03T09:26:05+01:00"^^xsd:dateTime .
 
