@@ -33,7 +33,7 @@ git:hash a owl:DatatypeProperty ;
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
     rdfs:label "Depot Git de la documentation Narragora"@fr ;
-    rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-04."@fr .
+    rdfs:comment "Le depot Git ., generé par recenser-commits.py le 2026-12-04."@fr .
 
 # ---------------------------------------------------------------------------
 # Acteurs (E39)
@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (53), synchronisés depuis git log
+# Commits (56), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -628,4 +628,37 @@ nar:commit36e145757d7c a git:Commit ;
 nar:ts-commit36e145757d7c a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-04T00:32:09+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-04T00:32:09+01:00"^^xsd:dateTime .
+
+nar:commitcbe48571c4e4 a git:Commit ;
+    rdfs:label "abox : commits.ttl régénéré"@fr ;
+    git:hash "cbe48571c4e4f0e959b9b6ec906807b9ac0b1fff"^^xsd:string ;
+    crm:P3_has_note "abox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitcbe48571c4e4 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitcbe48571c4e4 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T00:32:15+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T00:32:15+01:00"^^xsd:dateTime .
+
+nar:commit189a632c478c a git:Commit ;
+    rdfs:label "miroir : le choix du modèle et du niveau de raisonnement revient à l'utilisateur"@fr ;
+    git:hash "189a632c478cfadb262ebb94c39b677f10f2fd00"^^xsd:string ;
+    crm:P3_has_note "miroir : le choix du modèle et du niveau de raisonnement revient à l'utilisateur (officiel 10399a0)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit189a632c478c ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit189a632c478c a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T00:44:28+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T00:44:28+01:00"^^xsd:dateTime .
+
+nar:commit8975becc64f0 a git:Commit ;
+    rdfs:label "miroir : la chaîne de citation à quatre étages — l'assertion objet de bibliothèq"@fr ;
+    git:hash "8975becc64f05eba342dbbea7496e6880cc4dc62"^^xsd:string ;
+    crm:P3_has_note "miroir : la chaîne de citation à quatre étages — l'assertion objet de bibliothèque, chunks avant le récit, registre et vérificateur (officiel df40a57)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit8975becc64f0 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit8975becc64f0 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T11:07:59+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T11:07:59+01:00"^^xsd:dateTime .
 
