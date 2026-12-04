@@ -20,8 +20,14 @@ Idempotent : le fichier est régénéré intégralement à chaque exécution, l'
 chaque individu est stable (dérivé du hash Git), un re-run ne duplique rien.
 Sans argument : dépôt officiel de Narragora par défaut (résolu par
 abox_git.resoudre_depot), sortie dans `ABox/commits.ttl` à la racine du dépôt.
+
+Identité du dépôt : rdfs:label est dérivé du dépôt réellement recensé (dernier
+segment de l'URL du remote origin, sans « .git »), avec des libellés explicites
+pour « narragora » (documentation) et « narragora-enquete » (gabarit) ; le
+rdfs:comment porte toujours le chemin ABSOLU du dépôt.
 """
 import os
+import re
 import sys
 import json
 import datetime
@@ -30,6 +36,49 @@ sys.path.insert(0, os.path.abspath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..",
     "profil-narragora", "tools")))
 import abox_git
+
+
+# Libellés explicites des dépôts connus de l'écosystème Narragora. La clé est
+# l'identifiant du dépôt (dernier segment de l'URL du remote origin, sans
+# « .git », ou nom du répertoire à défaut de remote), comparé en minuscules.
+LIBELLES_DEPOTS = {
+    "narragora": "Depot Git de la documentation Narragora",
+    "narragora-enquete": "Depot Git du gabarit d'enquete Narragora",
+}
+
+
+def identifiant_depot(depot):
+    """Identifiant d'un dépôt : dernier segment de l'URL du remote origin.
+
+    « git remote get-url origin » donne par exemple
+    https://github.com/Konsilion/Narragora.git (dernier segment « Narragora »)
+    ou git@github.com:Konsilion/x.git : on ne garde que le dernier segment du
+    chemin (séparateurs « / » et « : » pour couvrir les URL ssh scp-like) et on
+    retire le suffixe « .git ». À défaut de remote (dépôt local, erreur git),
+    l'identifiant est le nom du répertoire du dépôt. Ce nom sert au libellé
+    rdfs:label : il ne doit jamais être figé en dur, un dépôt recensé n'est pas
+    forcément celui de la documentation.
+    """
+    url = ""
+    try:
+        url = abox_git.git(depot, "remote", "get-url", "origin")
+    except Exception:
+        # pas de remote origin (ou git absent) : on retombe sur le répertoire
+        url = ""
+    ident = ""
+    if url:
+        segment = re.split(r"[/:]", url.rstrip("/"))[-1].strip()
+        ident = segment[:-4] if segment.endswith(".git") else segment
+    if not ident:
+        ident = os.path.basename(depot.rstrip(os.sep))
+    return ident
+
+
+def libelle_depot(depot):
+    """Libellé rdfs:label du dépôt, dérivé de son identité (cf. LIBELLES_DEPOTS)."""
+    ident = identifiant_depot(depot)
+    connu = LIBELLES_DEPOTS.get(ident.lower())
+    return connu if connu is not None else f"Depot Git de {ident}"
 
 
 def main():
@@ -55,6 +104,9 @@ def main():
                  else abox_git.resoudre_depot())
     except RuntimeError as err:
         sys.exit(f"recenser-commits.py : dépôt Narragora introuvable — {err}")
+    # chemin ABSOLU, liens symboliques résolus : « --depot . » ne doit jamais
+    # produire « Le depot Git . » dans rdfs:comment
+    depot = os.path.realpath(os.path.abspath(depot))
     if not os.path.isdir(os.path.join(depot, ".git")):
         # usage fautif : dépôt inexistant ou pas un dépôt Git → code 2
         parseur.error(f"{depot} n'est pas un dépôt Git (pas de sous-répertoire .git)")
@@ -86,11 +138,11 @@ def main():
 
     out = [abox_git.PREFIXES]
     out.append("# ---------------------------------------------------------------------------")
-    out.append("# Depot Narragora (crmdig:D1, aucune classe git, cf. module git-crm)")
+    out.append("# Depot recense (crmdig:D1, aucune classe git, cf. module git-crm)")
     out.append("# ---------------------------------------------------------------------------")
     out.append(f"nar:{abox_git.IRI_DEPOT} a crmdig:D1_Digital_Object ;")
-    out.append('    rdfs:label "Depot Git de la documentation Narragora"@fr ;')
-    out.append(f'    rdfs:comment "Le depot Git {depot}, generé par recenser-commits.py le {datetime.date.today().isoformat()}."@fr .')
+    out.append(f'    rdfs:label "{abox_git.ttl_escape(libelle_depot(depot))}"@fr ;')
+    out.append(f'    rdfs:comment "Le depot Git {abox_git.ttl_escape(depot)}, generé par recenser-commits.py le {datetime.date.today().isoformat()}."@fr .')
     out.append("")
     # acteurs
     out.append("# ---------------------------------------------------------------------------")
