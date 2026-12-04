@@ -46,7 +46,7 @@ Deux pièges du bloc :
 
 ## Les permissions du dossier data
 
-`Bibliotheque/RAG/data` d'un dépôt d'enquête finit possédé par l'uid 1000 du conteneur (l'entrypoint `chown -R` à chaque boot mais ne touche jamais les modes) ; l'umask du shell qui a cloné (077) y laisse le dossier en 700 et le fichier suivi `.gitkeep` en 600 — illisibles pour le compte du poste. Avant de déléguer au profil d'une enquête un geste git qui touche `Bibliotheque/RAG/`, vérifier que le compte lit tout l'arbre (`git -C <dépôt> status` sans avertissement ni erreur) : un fichier suivi illisible bloque le profil en plein geste, il n'a ni sudo ni Docker. La réparation des permissions côté poste (chmod/chown sur les fichiers du conteneur) relève de la gestion de la stack du poste — le contenu du dépôt reste seul hors périmètre.
+`Bibliotheque/RAG/data` d'un dépôt d'enquête finit possédé par l'uid 1000 du conteneur (l'entrypoint `chown -R` à chaque boot mais ne touche jamais les modes) ; l'umask du shell qui a cloné (077) y laisse le dossier en 700 et les fichiers suivis en 600 — illisibles pour le compte du poste. Avant de déléguer au profil d'une enquête un geste git qui touche `Bibliotheque/RAG/`, vérifier que le compte lit tout l'arbre (`git -C <dépôt> status` sans avertissement ni erreur) : un fichier suivi illisible bloque le profil en plein geste, il n'a ni sudo ni Docker. Le corpus se versionne dans `data/` (graphe, chunks, entités, état des documents), les caches techniques restent locaux. La réparation des permissions côté poste (chmod/chown sur les fichiers du conteneur) relève de la gestion de la stack du poste — le contenu du dépôt reste seul hors périmètre.
 
 ## L'authentification d'une instance
 

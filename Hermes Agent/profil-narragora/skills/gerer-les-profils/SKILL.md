@@ -11,9 +11,9 @@ Skill du domaine du profil et des enquêtes. Elle porte le cycle de vie du profi
 
 1. Il installe le profil unique `narragora` : une fois par poste, depuis la distribution `profil-narragora` du dépôt officiel. L'installation s'accompagne de la création de la banque mémoire `hermes-narragora`.
 2. Il met à jour le profil unique : rafraîchissement depuis la distribution officielle, contrôle de dérive avant et après. La maintenance du standard (SOUL.md, skills, documentation du standard) appartient à l'équipe — le profil consomme son standard, il ne le maintient pas. Le profil garde la main sur les dépôts d'enquête (pull et push de collaboration avec l'équipe), jamais sur sa propre distribution.
-3. Il ouvre une enquête : dépôt, instance LightRAG profilée, port, `.env` du RAG. La procédure vit dans la référence de création ([references/creer-enquete.md](references/creer-enquete.md)). L'ouverture ne crée ni profil Hermes ni banque mémoire.
-4. Il renomme une enquête : le dossier du dépôt, le bloc compose, la clé `WORKSPACE` du `.env` RAG et le dépôt distant. Aucun profil Hermes ne se renomme.
-5. Il ferme une enquête : arrêt de l'instance, retrait du bloc compose. Le dépôt local reste en place. Ni le profil ni la banque mémoire ne s'effacent.
+3. Il ouvre une enquête : dépôt, instance LightRAG profilée, port, `.env` du RAG, section de l'instance dans `narragora-config.yaml`. La procédure vit dans la référence de création ([references/creer-enquete.md](references/creer-enquete.md)). L'ouverture ne crée ni profil Hermes ni banque mémoire.
+4. Il renomme une enquête : le dossier du dépôt, le bloc compose, la clé `WORKSPACE` du `.env` RAG, la clé de la section `instances_lightrag` et le dépôt distant. Aucun profil Hermes ne se renomme.
+5. Il ferme une enquête : arrêt de l'instance, retrait du bloc compose et de sa section `instances_lightrag`. Le dépôt local reste en place. Ni le profil ni la banque mémoire ne s'effacent.
 6. Il rend compte à chaque geste : ce qui est fait et vérifié, les écarts signalés, ce qui reste.
 
 Tout geste de cette skill se fonde sur les commandes réelles lues de leur `--help`, et tout verbe API se lit dans l'`openapi.json` du serveur visé avant d'être cité — la procédure décrit le poste tel qu'il fonctionne, jamais un gestuel deviné.
@@ -50,7 +50,7 @@ La référence complète vit dans [references/creer-enquete.md](references/creer
 ## La procédure de renommage
 
 1. Déplacer le dossier du dépôt : `mv ~/.narragora/<ancien-nom>/ ~/.narragora/<nouveau-nom>/`.
-2. Recâbler l'instance LightRAG : nom du service, `profiles:`, montage bind et `env_file` dans le compose racine, port inchangé ou réattribué. Le bloc profilé suit la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`).
+2. Recâbler l'instance LightRAG : nom du service, `profiles:`, montage bind et `env_file` dans le compose racine, port inchangé ou réattribué. Le bloc profilé suit la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`). La clé de la section `instances_lightrag` du `narragora-config.yaml` du dépôt suit le nom du conteneur : la réécrire, sinon `llm-config.py` ne retrouve plus l'instance.
 3. Recâbler le `.env` du `Bibliotheque/RAG/` du dépôt : `WORKSPACE=enquete-<nouveau-nom>`.
 4. Recâbler le dépôt distant : son renommage se décide avec le professionnel.
 5. Vérifier : tour réel du profil, health de l'instance.
@@ -59,7 +59,7 @@ La référence complète vit dans [references/creer-enquete.md](references/creer
 
 1. Recevoir l'ordre du professionnel, jamais fermer de sa propre initiative. S'assurer que le dépôt local est propre et poussé (les vagues non poussées se signalent, elles ne se ferment pas par-dessus).
 2. Arrêter l'instance : `docker compose -f ~/.narragora/docker-compose.yml --profile <nom-enquete> stop` (le service profilé s'éteint, le compose racine continue). La mécanique du service profilé vit dans la référence lightrag de la skill Gérer la stack (`Hermes Agent/profil-narragora/skills/gerer-la-stack/references/lightrag.md`).
-3. Retirer le bloc service du compose racine (`--profile` retiré aussi, un bloc orphelin casse le fichier) — le gabarit du bloc vit dans la même référence lightrag.
+3. Retirer le bloc service du compose racine (`--profile` retiré aussi, un bloc orphelin casse le fichier) et sa section sous `instances_lightrag`, une clé sans service fait échouer `llm-config.py` — le gabarit du bloc vit dans la même référence lightrag.
 4. Le dépôt local dans `~/.narragora/<nom-enquete>/` reste en place : il appartient à l'enquête. Son sort (archivage, conservation, suppression) revient au professionnel.
 5. Rendre compte : instance arrêtée et bloc retiré, dépôt conservé, profil et banque mémoire intacts.
 
@@ -67,7 +67,7 @@ La référence complète vit dans [references/creer-enquete.md](references/creer
 
 - Le profil unique et sa banque ne se suppriment pas à la fermeture d'une enquête : arrêter l'instance et retirer le bloc compose suffit. `hermes profile delete` ne se joue jamais dans le cycle d'une enquête.
 - `hermes profile delete` ne demande pas si l'instance tourne : si le profil devait être retiré du poste sur ordre explicite, arrêter toutes les instances et retirer leurs blocs avant.
-- Le nom de l'enquête se choisit une fois : il touche le dossier du dépôt, le workspace LightRAG, le bloc compose et souvent le dépôt distant. Un renommage recâble tout, rien ne suit automatiquement.
+- Le nom de l'enquête se choisit une fois : il touche le dossier du dépôt, le workspace LightRAG, le bloc compose, la clé de sa section `instances_lightrag` et souvent le dépôt distant. Un renommage recâble tout, rien ne suit automatiquement.
 - La banque mémoire ne se renomme pas avec l'enquête : elle reste `hermes-narragora`, une seule pour le poste. Aucune banque ne se crée, se renomme ni ne se supprime à l'ouverture ou à la fermeture d'une enquête.
 - Le contrôle de dérive se joue avant la mise à jour, pas seulement après : une dérive non triée avant un `hermes profile update` est détruite par lui, sans retour.
 - Un écart de doctrine signalé sur le profil (un geste raté dans une session) se diagnostique dans la dernière session du profil (session_search, paramètre `profile`) : le compte rendu du profil dit ce qu'il croit, les messages d'appels d'outils (`role_filter` tool) disent ce qu'il a fait — un blocage se diagnostique sur ces appels, reproduit en direct sur le poste, jamais sur le seul compte rendu. Distinguer l'appel direct d'un service (curl/urllib dans execute_code) de l'outil du poste qui le porte : l'outil embarque les secours du poste (repli sans clé, retry), l'appel direct échoue là où l'outil passe — un blocage sur appel direct ne condamne pas le service. Le correctif de doctrine se porte à la source de la distribution, puis se répercute par mise à jour — jamais sur la copie installée seule. Un profil qui se corrige lui-même en session sème la dérive au contrôle suivant, sa correction locale est perdue au prochain update.
