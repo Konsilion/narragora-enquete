@@ -21,7 +21,7 @@ Skill du domaine initialisation du profil. Elle porte la première session de l'
 3. Lire le `README.md` du dépôt : une fiche déjà validée signe une enquête déjà initialisée, l'initialisation ne se rejoue pas. Une fiche vide ou incomplète appelle son écriture avec l'enquêteur.
 4. Écrire la fiche avec l'enquêteur, la faire valider, la committer : une saisie est un commit.
 5. Brancher la bibliothèque Zotero de groupe : la clé API `ZOTERO_API_KEY` dans le `.env` du profil, l'identifiant `ZOTERO_GROUP_ID` dans le `.env` privé du `Bibliotheque/RAG/` du dépôt de l'enquête, valeurs jamais affichées.
-6. Passer en revue les clés des services du `.env` du profil : chaque placeholder vide se donne par script à saisie masquée (`read -rs` sur `/dev/tty`), aucun secret ne transite par le chat, droits 600 sur le fichier.
+6. Passer en revue les clés des services du `.env` du profil : chaque placeholder vide se donne par script à saisie masquée (`read -rs` sur `/dev/tty`), aucun secret ne transite par le chat, droits 600 sur le fichier. La revue se fait valeur par valeur : une variable présente mais vide (`CLE=`) vaut une variable absente, elle se remplit ou se signale au même titre.
 7. Vérifier : le dépôt est propre et poussé, la bibliothèque répond, aucune clé attendue ne manque ni n'est refusée par son service — chaque clé branchée se teste par une requête réelle à son service, le geste de la recherche web vit dans la documentation Narragora, section Services en ligne, page Recherche Web. Une clé refusée remonte à l'enquêteur avant toute vague, pas pendant elle. Rendre compte.
 
 ## Les limites

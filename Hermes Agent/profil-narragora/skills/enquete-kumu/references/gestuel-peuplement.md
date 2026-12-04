@@ -1,10 +1,10 @@
 # Le gestuel du peuplement
 
-Gestuel d'appel du script de peuplement `individu.py` du dossier `tools/` de la distribution : l'extraction des individus depuis les assertions, puis la registration (bloc de vague appendé à `individus.ttl`), et l'export Kumu par la sous-commande `kumu export`. La docstring du script est sa documentation officielle : elle porte le détail mécanique (clés de fusion, gardes, formats de cache), cette référence n'en paraphrase rien, elle donne le geste et renvoie.
+Gestuel d'appel du script de peuplement `individu.py` du dossier `tools/` de la distribution : l'extraction des individus depuis les items Assertion lus par leur cache, puis la registration (bloc de vague appendé à `individus.ttl`), et l'export Kumu par la sous-commande `kumu export`. La docstring du script est sa documentation officielle : elle porte le détail mécanique (clés de fusion, gardes, formats de cache), cette référence n'en paraphrase rien, elle donne le geste et renvoie.
 
 ## L'appel de base
 
-L'entrée est le JSON d'assertions (l'entrée narration markdown n'existe plus) : l'extraction reçoit `--vague` l'ID de la vague, `--ttl` le chemin d'`individus.ttl`, `--assertion-json` le cache des assertions et `--chunk-json` le registre des chunks Zotero sauvegardé par la vague à la création des chunks ; la registration appende le bloc de vague et l'export en tire le fichier d'import :
+L'entrée est le registre des **items Assertion**, lu par son cache : l'extraction reçoit `--vague` l'ID de la vague, `--ttl` le chemin d'`individus.ttl`, `--assertion-json` le cache des assertions — `assertion.json`, reconstruit depuis Zotero par `assertion.py extraction`, cache de lecture et jamais source — et `--chunk-json` le cache des chunks Zotero sauvegardé par la vague à leur création, cache de lecture lui aussi. Les deux fichiers ne portent que la trace d'idempotence — clés, `chunk_keys`, citation d'origine —, jamais l'état, qui vit dans Zotero. La registration appende le bloc de vague et l'export en tire le fichier d'import :
 
 ```bash
 python3 tools/individu.py extraction --vague <vague> --ttl <individus.ttl> --assertion-json assertion.json --chunk-json chunk.json
@@ -13,6 +13,14 @@ python3 tools/individu.py kumu export --vague <vague> --kumu import-kumu.xlsx
 ```
 
 Le double stockage (`individus.ttl` + `import-kumu.xlsx`) et le typage fin des acteurs sont décrits dans le corps de la skill [Piloter Kumu](../SKILL.md).
+
+Les inscriptions se nomment par leur **slug** : le champ `zotero_key` d'`individu.py` s'appelle désormais `inscription_slug` et reçoit le nom de fichier de la pièce `.md` de l'inscription sans extension, résolu en clé Zotero au moment de l'écriture.
+
+Le peuplement ne touche pas aux chips : ceux des notes narratives citent les items Assertion, ceux de la note enfant d'une assertion citent ses chunks — jamais une inscription, la chaîne vers elle passant par la relation `dc:relation` du chunk.
+
+## La bascule par ajout
+
+La bascule après Kumu ne crée aucun objet : les mêmes items Assertion sont **ajoutés** à `2 - Apres Kumu/Narratives/Assertions` par PUT de leurs `collections`, sans être retirés de `1 - Avant Kumu/Narratives/Assertions` — un seul item, deux collections, mêmes chips, mêmes tags. Jamais de POST, jamais de copie ; l'appartenance à `Apres` date la bascule, celle à `Avant` atteste la naissance.
 
 ## Les homonymes ne peuplent plus en double
 
