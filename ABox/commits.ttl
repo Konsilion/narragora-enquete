@@ -29,10 +29,10 @@ git:hash a owl:DatatypeProperty ;
 
 
 # ---------------------------------------------------------------------------
-# Depot Narragora (crmdig:D1, aucune classe git, cf. module git-crm)
+# Depot recense (crmdig:D1, aucune classe git, cf. module git-crm)
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
-    rdfs:label "Depot Git de la documentation Narragora"@fr ;
+    rdfs:label "Depot Git du gabarit d'enquete Narragora"@fr ;
     rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-04."@fr .
 
 # ---------------------------------------------------------------------------
@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (58), synchronisés depuis git log
+# Commits (61), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -683,4 +683,37 @@ nar:commit749c47a8768f a git:Commit ;
 nar:ts-commit749c47a8768f a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-04T12:39:55+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-04T12:39:55+01:00"^^xsd:dateTime .
+
+nar:commit1d2cd2067b40 a git:Commit ;
+    rdfs:label "abox : commits.ttl régénéré"@fr ;
+    git:hash "1d2cd2067b4042642d42de362fc8b473d87009bc"^^xsd:string ;
+    crm:P3_has_note "abox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit1d2cd2067b40 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit1d2cd2067b40 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T12:39:55+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T12:39:55+01:00"^^xsd:dateTime .
+
+nar:commit1fc16794e81e a git:Commit ;
+    rdfs:label "miroir : la garde narrative du peuplement (officiel a697e34)"@fr ;
+    git:hash "1fc16794e81e5342c17dea91d76b37961aae14aa"^^xsd:string ;
+    crm:P3_has_note "miroir : la garde narrative du peuplement (officiel a697e34)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit1fc16794e81e ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit1fc16794e81e a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T13:03:33+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T13:03:33+01:00"^^xsd:dateTime .
+
+nar:commitd9e951d576c2 a git:Commit ;
+    rdfs:label "miroir : identité de dépôt dans l'ABox (officiel 1b2046a)"@fr ;
+    git:hash "d9e951d576c23b52b5777e281e6baea241076521"^^xsd:string ;
+    crm:P3_has_note "miroir : identité de dépôt dans l'ABox (officiel 1b2046a)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitd9e951d576c2 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitd9e951d576c2 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T13:03:33+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T13:03:33+01:00"^^xsd:dateTime .
 
