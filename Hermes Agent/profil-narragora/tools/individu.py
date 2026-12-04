@@ -28,11 +28,27 @@ SOUS-COMMANDES
                uniquement, ignorée en mode sections) ; tolérance cache LLM :
                purge et un seul rappel si le JSON en cache est invalide
                (tronqué, corrompu) — le cache ne bloque jamais l'extraction.
+               GARDE NARRATIVE, déterministe, AVANT tout appel au modèle
+               (--dry-run inclus) : le peuplement part des assertions que les
+               narratives citent, donc --narratif (item Zotero « Narration
+               vague N - v1 », répétable) est OBLIGATOIRE ; ses notes enfants
+               portent dans data-citation-items les item_key cités, mappés sur
+               les assertion_id du registre de la vague (--registre, défaut
+               <cache>.registre.json). Le cache doit être EXACTEMENT le
+               sous-ensemble cité : une assertion en trop, une citée manquante
+               ou un item_key cité hors registre font sortir en 2 sans appel
+               au modèle et sans écriture. --liste-non-citees imprime les
+               assertions du cache non citées et sort en 2 ; --selftest rejoue
+               la garde hors réseau sur fixtures synthétiques.
   registration  écrire individus.ttl : bloc de vague appendé (mode additif,
                validation TTL avant écriture, idempotence par bandeau de
                vague) ; après l'append, auto-vérification de la convention de
                vague (chaque individu porte nar:deVague, verdict rapporté
-               dans le bilan).
+               dans le bilan). Il relance l'extraction quand le bloc n'est pas
+               fourni : la GARDE NARRATIVE s'y applique à l'identique, donc
+               --narratif y est OBLIGATOIRE aussi — un cache qui ne concorde
+               pas avec ce que les narratives citent ne s'écrit jamais dans
+               l'ABox.
   kumu         export (format existant : feuilles Elements + Connections, tout
                individu non traçable EXCLU), import (différences import-kumu.xlsx
                ↔ export-kumu.xlsx : ajouts appendés, corrections de description
@@ -63,7 +79,8 @@ l'enregistrement de l'assertion et son sourcement).
 
 Interpréteur cible : ~/miniconda3/envs/sna-docs/bin/python (rdflib + openpyxl).
 Usage :
-  python3 individu.py extraction --vague "vague 2" [--ttl ABox/individus.ttl] [--sections] [--gleaning]
+  python3 individu.py extraction --vague "vague 2" --narratif QEZEHDUK [--registre CHEMIN] [--liste-non-citees] [--ttl ABox/individus.ttl] [--sections] [--gleaning]
+  python3 individu.py extraction --selftest          # garde narrative, hors réseau
   python3 individu.py registration --vague "vague 2"
   python3 individu.py kumu export|import|evaluation --vague "vague 2" [--kumu import-kumu.xlsx] [--export export-kumu.xlsx]
   python3 individu.py fusion --a nar:x --b nar:y
@@ -75,20 +92,25 @@ import calendar
 import datetime
 import difflib
 import glob
+import hashlib
+import html
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 
 CHEMIN_OUTILS = os.path.dirname(os.path.abspath(__file__))
 if CHEMIN_OUTILS not in sys.path:
     sys.path.insert(0, CHEMIN_OUTILS)
 
-from chunk import lire_json, normaliser  # noqa: E402
+from chunk import (ErreurZotero, lire_cle_api as lire_cle_zotero,  # noqa: E402
+                   lire_enfants, lire_group_id, lire_json, normaliser)
 
 NAR = "https://konsilion.github.io/narragora-ontologie/abox#"
 NONT = "https://dlnarratives.eu/ontology#"
@@ -1865,6 +1887,310 @@ def texte_assertions(assertions, registre):
     return "\n".join(lignes)
 
 # --------------------------------------------------------------------------- #
+# Garde narrative (déterministe, avant tout appel au modèle) : le cache
+# d'assertions soumis doit être EXACTEMENT le sous-ensemble que les notes des
+# narratives citent — peuplement depuis les assertions citées, rien d'autre.
+# --------------------------------------------------------------------------- #
+ZOTERO_GROUP_ID = os.environ.get("ZOTERO_GROUP_ID", "").strip()
+RE_CLE_ITEM = re.compile(r"/items/([A-Z0-9]{8})/?$")
+RE_CITATION_ITEMS = re.compile(r'data-citation-items="([^"]*)"', re.I)
+
+
+class RefusGarde(Exception):
+    """Refus déterministe de la garde narrative : code 2, aucune écriture."""
+
+
+def lire_assertions_cache(chemin):
+    """Cache d'assertions en liste : forme nue ou objet {"assertions": [...]}."""
+    donnees = lire_json(chemin, defaut=[])
+    assertions = donnees.get("assertions") if isinstance(donnees, dict) else donnees
+    if not isinstance(assertions, list):
+        raise RefusGarde("garde : cache %s sans liste d'assertions." % chemin)
+    return assertions
+
+
+def empreinte_phrase(texte):
+    """phrase_sha1 du registre : sha1 (12 hex) de la phrase normalisée aux espaces."""
+    return hashlib.sha1(normaliser(texte).encode("utf-8")).hexdigest()[:12]
+
+
+def cle_api_zotero():
+    """Clé API Zotero : client partagé de la machinerie (environnement), puis .env du poste."""
+    cle = lire_cle_zotero(None)
+    if cle:
+        return cle
+    for fichier in FICHIERS_ENV:
+        if not os.path.isfile(fichier):
+            continue
+        with open(fichier, encoding="utf-8") as fic:
+            for ligne in fic:
+                m = re.match(r"^\s*ZOTERO_API_KEY\s*=\s*(.+?)\s*$", ligne)
+                if m:
+                    return m.group(1).strip().strip("'\"")
+    return None
+
+
+def notes_narratives(cle_item):
+    """HTML des notes enfants de l'item « Narration vague N - v1 » (lecture seule)."""
+    groupe = ZOTERO_GROUP_ID or (lire_group_id(None) or "")
+    cle_api = cle_api_zotero()
+    if not groupe or not cle_api:
+        raise RefusGarde("garde : groupe Zotero ($ZOTERO_GROUP_ID) et clé API ($ZOTERO_API_KEY) "
+                         "requis pour lire les notes de %s — aucun appel au modèle." % cle_item)
+    try:
+        enfants = lire_enfants(groupe, cle_item, cle_api)
+    except ErreurZotero as err:
+        raise RefusGarde("garde : notes de %s illisibles (%s)." % (cle_item, err))
+    return [(enfant.get("data") or {}).get("note") or "" for enfant in enfants
+            if (enfant.get("data") or {}).get("itemType") == "note"]
+
+
+def cles_citees_note(note_html):
+    """item_key cités par une note narrative, lus dans data-citation-items.
+
+    Le div racine porte le registre Zotero encodé en pourcent (parfois
+    HTML-échappé) : liste d'objets {"uris": [.../items/CLE], "itemData": {...}}.
+    Une note sans attribut est une note de texte libre : elle ne cite rien.
+    """
+    attribut = RE_CITATION_ITEMS.search(note_html or "")
+    if not attribut:
+        return set()
+    try:
+        entrees = json.loads(urllib.parse.unquote(html.unescape(attribut.group(1))))
+    except ValueError as err:
+        raise RefusGarde("garde : data-citation-items illisible dans une note narrative (%s) — "
+                         "chaîne rompue, aucun appel au modèle." % err)
+    if not isinstance(entrees, list):
+        raise RefusGarde("garde : data-citation-items n'est pas une liste — chaîne rompue, "
+                         "aucun appel au modèle.")
+    cles = set()
+    for entree in entrees:
+        for uri in (entree or {}).get("uris") or []:
+            m = RE_CLE_ITEM.search(str(uri).strip())
+            if m:
+                cles.add(m.group(1))
+    return cles
+
+
+def lire_registre_assertions(chemin):
+    """Entrées du registre de la vague : assertion_id, item_key, slug, titre, phrase_sha1."""
+    if not os.path.isfile(chemin):
+        raise RefusGarde("garde : registre %s absent — nommez-le avec --registre." % chemin)
+    try:
+        with open(chemin, encoding="utf-8") as fic:
+            donnees = json.load(fic)
+    except ValueError as err:
+        raise RefusGarde("garde : registre %s illisible (%s)." % (chemin, err))
+    entrees = donnees.get("assertions") if isinstance(donnees, dict) else donnees
+    if not isinstance(entrees, list) or not entrees:
+        raise RefusGarde("garde : registre %s sans liste « assertions »." % chemin)
+    for rang, entree in enumerate(entrees, 1):
+        if (not isinstance(entree, dict) or not (entree.get("assertion_id") or "").strip()
+                or not (entree.get("item_key") or "").strip()):
+            raise RefusGarde("garde : registre %s, entrée %d sans assertion_id ou item_key — "
+                             "chaîne rompue." % (chemin, rang))
+    return entrees
+
+
+def apparier_cache(assertions, entrees):
+    """assertion_id de chaque entrée du cache, dans l'ordre du cache.
+
+    Jointure positionnelle (contrat : ordre du registre = ordre du cache),
+    vérifiée par inscription_key == slug et sha1(assertion) == phrase_sha1 ;
+    repli sur la table (slug, phrase_sha1) pour un sous-ensemble non préfixé.
+    """
+    signatures = [((a.get("inscription_key") or "").strip(), empreinte_phrase(a.get("assertion")))
+                  for a in assertions]
+    signatures_registre = [((e.get("slug") or "").strip(), (e.get("phrase_sha1") or "").strip())
+                           for e in entrees]
+    if signatures == signatures_registre:
+        return [e["assertion_id"] for e in entrees]
+    table = {}
+    for entree, signature in zip(entrees, signatures_registre):
+        table.setdefault(signature, []).append(entree["assertion_id"])
+    ids, fautives = [], []
+    for rang, signature in enumerate(signatures, 1):
+        candidats = table.get(signature) or []
+        if len(candidats) != 1 or candidats[0] in ids:
+            fautives.append("%s (entrée %d)" % (signature[0] or "?", rang))
+            continue
+        ids.append(candidats[0])
+    if fautives:
+        raise RefusGarde("garde : %d entrée(s) du cache sans correspondance unique dans le registre "
+                         "(%s%s) — caches désynchronisés, aucun appel au modèle."
+                         % (len(fautives), ", ".join(fautives[:10]),
+                            " …" if len(fautives) > 10 else ""))
+    return ids
+
+
+def evaluer_garde(assertions, entrees, cles):
+    """(ids du cache, assertion_id cités, en trop, manquantes) ; RefusGarde si chaîne rompue.
+
+    Un item_key cité absent du registre arrête : le registre est incomplet.
+    """
+    par_cle = {}
+    for entree in entrees:
+        par_cle[(entree.get("item_key") or "").strip()] = entree
+    inconnues = sorted(cle for cle in cles if cle not in par_cle)
+    if inconnues:
+        raise RefusGarde("garde : %d item_key cité(s) absent(s) du registre (%s%s) — registre "
+                         "incomplet, chaîne rompue, aucun appel au modèle."
+                         % (len(inconnues), ", ".join(inconnues[:10]),
+                            " …" if len(inconnues) > 10 else ""))
+    ids_cache = apparier_cache(assertions, entrees)
+    cites = {par_cle[cle]["assertion_id"] for cle in cles}
+    en_trop = [e for e in entrees
+               if e["assertion_id"] in ids_cache and e["assertion_id"] not in cites]
+    manquantes = [e for e in entrees
+                  if e["assertion_id"] in cites and e["assertion_id"] not in ids_cache]
+    return ids_cache, cites, en_trop, manquantes
+
+
+def message_garde(nb_cache, cites, en_trop, manquantes):
+    """Message de refus : une ligne de comptes, puis 10 identifiants fautifs au plus."""
+    lignes = ["cache : %d assertions ; citées par les narratives : %d ; en trop : %d ; manquantes : %d"
+              % (nb_cache, len(cites), len(en_trop), len(manquantes))]
+    fautives = en_trop + manquantes
+    for entree in fautives[:10]:
+        lignes.append("  %s  %s  %s" % (entree["assertion_id"], entree.get("slug") or "",
+                                        entree.get("titre") or ""))
+    if len(fautives) > 10:
+        lignes.append("  ... et %d autres (--liste-non-citees)" % (len(fautives) - 10))
+    return "\n".join(lignes)
+
+
+def controler_garde(assertions, entrees, cles):
+    """Cache == sous-ensemble cité (même ensemble, ordre libre) ; RefusGarde sinon."""
+    ids_cache, cites, en_trop, manquantes = evaluer_garde(assertions, entrees, cles)
+    if en_trop or manquantes:
+        raise RefusGarde(message_garde(len(assertions), cites, en_trop, manquantes))
+    return ids_cache, cites, en_trop, manquantes
+
+
+def garde_narrations(args, assertions):
+    """Garde narrative : refuse un cache qui n'est pas exactement ce que citent les notes.
+
+    Lit les notes enfants de chaque --narratif, décode data-citation-items,
+    mappe les item_key sur le registre, compare au cache AVANT tout appel au
+    modèle. --liste-non-citees imprime les assertions du cache non citées
+    (stdout) et sort en 2. Sans --narratif — ou avec une clé vide — la garde
+    refuse : nommer l'item de narration est le premier geste, extraction comme
+    registration ; aucune valeur vide ne dispense du contrôle.
+    """
+    narratifs = [cle.strip() for cle in (getattr(args, "narratif", None) or []) if cle.strip()]
+    if not narratifs:
+        raise RefusGarde("garde : --narratif requis — le peuplement part des assertions que les "
+                         "narratives citent et d'elles seules ; nommez l'item "
+                         "« Narration vague N - v1 » (une clé vide ne dispense pas du contrôle).")
+    chemin_registre = args.registre or re.sub(r"\.json$", "", args.assertion_json) + ".registre.json"
+    entrees = lire_registre_assertions(chemin_registre)
+    cles = set()
+    for cle_item in narratifs:
+        notes = [note for note in notes_narratives(cle_item) if note.strip()]
+        if not notes:
+            raise RefusGarde("garde : item de narration %s sans note enfant — nommez l'item "
+                             "« Narration vague N - v1 »." % cle_item)
+        avant = len(cles)
+        for note in notes:
+            cles |= cles_citees_note(note)
+        print("garde : narration %s, %d note(s), %d item_key cité(s)."
+              % (cle_item, len(notes), len(cles) - avant), file=sys.stderr)
+    ids_cache, cites, en_trop, manquantes = evaluer_garde(assertions, entrees, cles)
+    if getattr(args, "liste_non_citees", False):
+        print(message_garde(len(assertions), cites, en_trop, manquantes), file=sys.stderr)
+        for entree in en_trop:
+            print("%s\t%s\t%s" % (entree["assertion_id"], entree.get("slug") or "",
+                                  entree.get("titre") or ""))
+        raise RefusGarde("")
+    if en_trop or manquantes:
+        raise RefusGarde(message_garde(len(assertions), cites, en_trop, manquantes))
+    print("garde : %d assertions citées, cache conforme (%d assertions)."
+          % (len(cites), len(assertions)))
+    return {"narration": narratifs, "registre": chemin_registre, "citees": len(cites)}
+
+
+def selftest():
+    """Auto-test hors réseau de la garde narrative : quatre cas canoniques.
+
+    Fabrique dans un répertoire temporaire deux notes narratives (3 item_key
+    cités), un registre de 4 assertions et un cache de 4 entrées, puis prouve
+    (a) cache filtré sur les 3 citées → passe, (b) une assertion en trop →
+    refus, (c) une citée manquante → refus, (d) item_key cité hors registre →
+    refus. Sortie 0 si les quatre verdicts sont conformes, 1 sinon.
+    """
+    cles = ["AAAA1111", "BBBB2222", "CCCC3333", "ZZZZ9999"]
+    with tempfile.TemporaryDirectory() as dossier:
+        def ecrire_note(nom, citees):
+            entrees = [{"uris": ["http://zotero.org/groups/1/items/%s" % cle],
+                        "itemData": {"id": "http://zotero.org/groups/1/items/%s" % cle,
+                                     "type": "document", "title": "Assertion"}}
+                       for cle in citees]
+            contenu = '<div data-schema-version="9" data-citation-items="%s"><p>note</p></div>' % (
+                urllib.parse.quote(json.dumps(entrees, ensure_ascii=False), safe=""))
+            chemin = os.path.join(dossier, nom)
+            with open(chemin, "w", encoding="utf-8") as fic:
+                fic.write(contenu)
+            return chemin
+
+        note1 = ecrire_note("note1.html", cles[:2])
+        note2 = ecrire_note("note2.html", cles[1:3])
+        assertions = [{"inscription_key": "slug-%d" % rang,
+                       "assertion": "Assertion synthétique numéro %d." % rang,
+                       "citation": "citation %d" % rang, "localisation": "section %d" % rang,
+                       "acteurs": [], "date": ""} for rang in range(1, 5)]
+        entrees = [{"assertion_id": "assertion-%04d" % rang, "item_key": cles[rang - 1],
+                    "titre": "Assertion %d" % rang, "slug": "slug-%d" % rang,
+                    "chunk_keys": [],
+                    "phrase_sha1": empreinte_phrase(assertions[rang - 1]["assertion"])}
+                   for rang in range(1, 5)]
+        chemin_registre = os.path.join(dossier, "registre.json")
+        with open(chemin_registre, "w", encoding="utf-8") as fic:
+            json.dump({"vague": 1, "assertions": entrees}, fic, ensure_ascii=False)
+        chemin_cache = os.path.join(dossier, "cache.json")
+        with open(chemin_cache, "w", encoding="utf-8") as fic:
+            json.dump({"assertions": assertions}, fic, ensure_ascii=False)
+        registre = lire_registre_assertions(chemin_registre)
+        cache = lire_assertions_cache(chemin_cache)
+        citees = set()
+        for chemin in (note1, note2):
+            with open(chemin, encoding="utf-8") as fic:
+                citees |= cles_citees_note(fic.read())
+
+        def sous_ensemble(ids):
+            return [assertion for assertion, entree in zip(cache, entrees)
+                    if entree["assertion_id"] in ids]
+
+        cas = [
+            ("a", "cache filtré sur les 3 citées",
+             sous_ensemble({"assertion-0001", "assertion-0002", "assertion-0003"}), citees,
+             True, None),
+            ("b", "une assertion en trop", list(cache), citees, False, "en trop : 1"),
+            ("c", "une citée manquante",
+             sous_ensemble({"assertion-0001", "assertion-0002"}), citees, False,
+             "manquantes : 1"),
+            ("d", "item_key cité absent du registre",
+             sous_ensemble({"assertion-0001", "assertion-0002", "assertion-0003"}),
+             citees | {"ZZZZ0000"}, False, "ZZZZ0000"),
+        ]
+        conformes = 0
+        for nom, libelle, cache_cas, cles_cas, passage_attendu, attendu in cas:
+            try:
+                _, cites, _, _ = controler_garde(cache_cas, registre, cles_cas)
+                verdict = "passe"
+                detail = "%d assertions citées, cache conforme" % len(cites)
+            except RefusGarde as err:
+                verdict = "refus"
+                detail = str(err).splitlines()[0] if str(err) else "refus"
+            conforme = (verdict == "passe") == passage_attendu and (
+                attendu is None or attendu in detail)
+            conformes += 1 if conforme else 0
+            print("cas %s : %s — %s : %s (%s)"
+                  % (nom, "conforme" if conforme else "NON CONFORME", libelle, verdict, detail))
+        print("verdict : selftest %s (%d/4 conformes)"
+              % ("conforme" if conformes == 4 else "ÉCHEC", conformes))
+        return 0 if conformes == 4 else 1
+
+# --------------------------------------------------------------------------- #
 # Extraction (passe unique ou sections P5, gleaning P6, tolérance cache LLM)
 # --------------------------------------------------------------------------- #
 def extraire(args):
@@ -1874,8 +2200,13 @@ def extraire(args):
     --sections. Gleaning (P6) : relance « qu'as-tu manqué » après la passe
     unique (IGNORÉ en mode sections). Tolérance cache LLM (P4) : purge et un
     seul rappel si le JSON en cache est invalide ou tronqué.
+
+    Garde narrative d'abord (--dry-run inclus) : avec --narratif, le cache doit
+    être exactement le sous-ensemble cité par les notes des narratives, sans
+    quoi RefusGarde (code 2, aucune écriture, aucun appel au modèle).
     """
-    assertions = lire_json(args.assertion_json, defaut=[])
+    assertions = lire_assertions_cache(args.assertion_json)
+    garde_narrations(args, assertions)
     registre, ordre = registre_depuis_chunks(lire_json(args.chunk_json, defaut=[]))
     texte = texte_assertions(assertions, registre)
     if not texte.strip():
@@ -2474,6 +2805,14 @@ def main(argv=None):
     communs.add_argument("--force-llm", action="store_true", help="ignorer le cache LLM et rappeler le modèle")
     communs.add_argument("--dry-run", action="store_true", help="ne rien écrire")
     communs.add_argument("--json", action="store_true", help="sortie JSON pour l'agent")
+    communs.add_argument("--narratif", action="append", default=[], metavar="CLE",
+                         help="clé Zotero de l'item « Narration vague N - v1 » dont les notes enfants "
+                              "citent les assertions (répétable ; OBLIGATOIRE pour extraction et "
+                              "registration : le peuplement part des assertions que les narratives "
+                              "citent ; sans elle, sortie 2)")
+    communs.add_argument("--registre", default=None, metavar="CHEMIN",
+                         help="registre de la vague (défaut : chemin du cache avec .json remplacé par "
+                              ".registre.json)")
     sous = parseur.add_subparsers(dest="commande", required=True)
     p_e = sous.add_parser("extraction", help="individus depuis les assertions (passe unique ou sections P5, --gleaning P6)",
                           parents=[communs])
@@ -2483,6 +2822,13 @@ def main(argv=None):
     p_e.add_argument("--gleaning", action="store_true",
                      help="relance « qu'as-tu manqué » après la passe unique (P6) — "
                           "ignorée en mode sections (avertissement)")
+    p_e.add_argument("--liste-non-citees", action="store_true",
+                     help="imprimer les assertions du cache non citées par les narratives "
+                          "(une ligne : assertion_id, slug, titre), sans appel au modèle, puis "
+                          "sortir en 2")
+    p_e.add_argument("--selftest", action="store_true",
+                     help="auto-test hors réseau de la garde narrative sur fixtures synthétiques "
+                          "(4 cas), sortie 0 si conformes, 1 sinon")
     sous.add_parser("registration", help="écrire individus.ttl (append du bloc de vague)", parents=[communs])
     p_k = sous.add_parser("kumu", help="export, import ou evaluation Kumu", parents=[communs])
     p_k.add_argument("action", choices=["export", "import", "evaluation"])
@@ -2491,12 +2837,18 @@ def main(argv=None):
     p_f.add_argument("--b", required=True, help="individu absorbé")
     sous.add_parser("evaluation", help="traçabilité et suppression des individus sans assertion sourcée", parents=[communs])
     args = parseur.parse_args(argv)
+    if getattr(args, "selftest", False):
+        return selftest()
     # Les options --sections/--gleaning sont portées par extraction ; un
     # défaut False partout ailleurs (registration relance extraire en amont).
     if not hasattr(args, "sections"):
         args.sections = False
     if not hasattr(args, "gleaning"):
         args.gleaning = False
+    # Options de la garde narrative, portées par extraction seule.
+    for nom, defaut in (("narratif", []), ("registre", None), ("liste_non_citees", False)):
+        if not hasattr(args, nom):
+            setattr(args, nom, defaut)
     args.kumu = args.kumu or re.sub(r"\.ttl$", "", args.ttl) + ".kumu.xlsx"
     args.export = args.export or os.path.join(os.path.dirname(os.path.abspath(args.ttl)), "export-kumu.xlsx")
     if args.commande in ("extraction", "registration") or (args.commande == "kumu" and args.action == "import"):
@@ -2504,6 +2856,13 @@ def main(argv=None):
             print("--vague requis pour %s%s." % (args.commande, " " + args.action if args.commande == "kumu" else ""),
                   file=sys.stderr)
             return 2
+    args.narratif = [cle.strip() for cle in (getattr(args, "narratif", None) or []) if cle.strip()]
+    if args.commande in ("extraction", "registration") and not args.narratif:
+        print("--narratif requis pour %s : le peuplement part des assertions que les narratives "
+              "citent et d'elles seules ; nommez l'item Zotero « Narration vague N - v1 » "
+              "(une clé vide ne dispense pas du contrôle)." % args.commande,
+              file=sys.stderr)
+        return 2
     try:
         if args.commande == "extraction":
             donnees, bilan = extraire(args)
@@ -2520,6 +2879,10 @@ def main(argv=None):
             resultat = fusion(args)
         else:
             resultat = evaluation(args)
+    except RefusGarde as err:
+        if str(err):
+            print(str(err), file=sys.stderr)
+        return 2
     except SystemExit as err:
         print(str(err), file=sys.stderr)
         return 1

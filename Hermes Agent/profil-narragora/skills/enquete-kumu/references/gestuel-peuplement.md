@@ -4,13 +4,15 @@ Gestuel d'appel du script de peuplement `individu.py` du dossier `tools/` de la 
 
 ## L'appel de base
 
-L'entrée est le registre des **items Assertion**, lu par son cache : l'extraction reçoit `--vague` l'ID de la vague, `--ttl` le chemin d'`individus.ttl`, `--assertion-json` le cache des assertions — `assertion.json`, reconstruit depuis Zotero par `assertion.py extraction`, cache de lecture et jamais source — et `--chunk-json` le cache des chunks Zotero sauvegardé par la vague à leur création, cache de lecture lui aussi. Les deux fichiers ne portent que la trace d'idempotence — clés, `chunk_keys`, citation d'origine —, jamais l'état, qui vit dans Zotero. La registration appende le bloc de vague et l'export en tire le fichier d'import :
+L'entrée est l'ensemble des **assertions que les narratives citent**, et rien d'autre — et c'est le script qui le fait respecter : `individu.py extraction` lit les chips des notes de l'item de narration nommé par `--narratif`, les joint au registre de la vague (`--registre`, défaut : le cache avec `.registre.json`), et **refuse** — code 2, aucun appel au modèle, aucune écriture — si le cache soumis contient une assertion non citée ou s'il manque une citée. Une assertion enregistrée dans `Assertions` qu'aucune narrative ne cite est une réserve d'extraction, jamais une entrée de graphe. Le filtrage du cache reste donc le geste préalable, et `--liste-non-citees` en donne la liste complète (identifiant, slug, titre) sans appeler le modèle ; la garde vérifie ensuite le résultat, --dry-run inclus. L'extraction reçoit `--vague` l'ID de la vague, `--ttl` le chemin d'`individus.ttl`, `--assertion-json` le cache filtré — cache de lecture, jamais source — et `--chunk-json` le cache des chunks Zotero sauvegardé par la vague à leur création, cache de lecture lui aussi. Les deux fichiers ne portent que la trace d'idempotence — clés, `chunk_keys`, citation d'origine —, jamais l'état, qui vit dans Zotero. La registration appende le bloc de vague et l'export en tire le fichier d'import :
 
 ```bash
-python3 tools/individu.py extraction --vague <vague> --ttl <individus.ttl> --assertion-json assertion.json --chunk-json chunk.json
+python3 tools/individu.py extraction --vague <vague> --ttl <individus.ttl> --narratif <clé de l'item Narration> --registre <registre.json> --assertion-json assertion.json --chunk-json chunk.json
 python3 tools/individu.py registration --vague <vague> --ttl <individus.ttl>
 python3 tools/individu.py kumu export --vague <vague> --kumu import-kumu.xlsx
 ```
+
+Deux options servent la garde avant l'écriture : `--dry-run` l'exécute sans rien écrire, `--liste-non-citees` nomme les assertions à retirer du cache (identifiant, slug, titre) et s'arrête là.
 
 Le double stockage (`individus.ttl` + `import-kumu.xlsx`) et le typage fin des acteurs sont décrits dans le corps de la skill [Piloter Kumu](../SKILL.md).
 
