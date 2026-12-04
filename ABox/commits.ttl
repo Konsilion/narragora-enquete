@@ -33,7 +33,7 @@ git:hash a owl:DatatypeProperty ;
 # ---------------------------------------------------------------------------
 nar:depotNarragora a crmdig:D1_Digital_Object ;
     rdfs:label "Depot Git de la documentation Narragora"@fr ;
-    rdfs:comment "Le depot Git ., generé par recenser-commits.py le 2026-12-04."@fr .
+    rdfs:comment "Le depot Git /home/bremonni/.narragora/narragora-enquete, generé par recenser-commits.py le 2026-12-04."@fr .
 
 # ---------------------------------------------------------------------------
 # Acteurs (E39)
@@ -44,7 +44,7 @@ nar:acteurkonsilionusersnoreplygithubcom a crm:E39_Actor ;
     rdfs:label "Konsilion"@fr .
 
 # ---------------------------------------------------------------------------
-# Commits (56), synchronisés depuis git log
+# Commits (58), synchronisés depuis git log
 # ---------------------------------------------------------------------------
 nar:commit7657d761536d a git:Commit ;
     rdfs:label "Template du dépôt d'enquête Narragora"@fr ;
@@ -661,4 +661,26 @@ nar:commit8975becc64f0 a git:Commit ;
 nar:ts-commit8975becc64f0 a crm:E52_Time-Span ;
     crm:P82a_begin_of_the_begin "2026-12-04T11:07:59+01:00"^^xsd:dateTime ;
     crm:P82b_end_of_the_end "2026-12-04T11:07:59+01:00"^^xsd:dateTime .
+
+nar:commitad53959959e3 a git:Commit ;
+    rdfs:label "abox : commits.ttl régénéré"@fr ;
+    git:hash "ad53959959e37fe886a7049f5d4faf1d641d60e8"^^xsd:string ;
+    crm:P3_has_note "abox : commits.ttl régénéré"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commitad53959959e3 ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commitad53959959e3 a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T11:07:59+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T11:07:59+01:00"^^xsd:dateTime .
+
+nar:commit749c47a8768f a git:Commit ;
+    rdfs:label "miroir : chaque dépôt porte son yaml entier — gabarit et gestuel d'enquête (offi"@fr ;
+    git:hash "749c47a8768f8377c9ef91e4f0e2190049bdd9c9"^^xsd:string ;
+    crm:P3_has_note "miroir : chaque dépôt porte son yaml entier — gabarit et gestuel d'enquête (officiel 4af682a)"@fr ;
+    git:auteur nar:acteurbremonniigemcpn181ugafr ;
+    git:le nar:ts-commit749c47a8768f ;
+    git:dansDepot nar:depotNarragora .
+nar:ts-commit749c47a8768f a crm:E52_Time-Span ;
+    crm:P82a_begin_of_the_begin "2026-12-04T12:39:55+01:00"^^xsd:dateTime ;
+    crm:P82b_end_of_the_end "2026-12-04T12:39:55+01:00"^^xsd:dateTime .
 
